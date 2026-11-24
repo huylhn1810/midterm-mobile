@@ -1,3 +1,10 @@
 <resources>
-    <string name="app_name">midterm-mobile</string>
+    <string name="app_name">Khán Đài</string>
+    <string name="header_title">Khán Đài</string>
+    <string name="legend_free">Trống</string>
+    <string name="legend_selected">Chọn ✓</string>
+    <string name="legend_booked">Đã đặt</string>
+    <string name="legend_locked">Khóa ×</string>
+    <string name="map_content_description">Sơ đồ sân vận động 200 vị trí</string>
+    <string name="sheet_placeholder_empty">Chưa chọn vị trí · Chế độ xem toàn sân</string>
 </resources>

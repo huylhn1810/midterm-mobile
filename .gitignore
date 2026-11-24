@@ -18,6 +18,11 @@ local.properties
 
 # AI tooling / session data
 /.pi/
+/AGENTS.md
+
+# Local UI mockups and design review artifacts
+/.lavish/
+/.taste-skill/
 
 # App signing secrets
 *.jks
@@ -26,3 +31,6 @@ keystore.properties
 
 # Personal Android Studio deployment settings
 /.idea/deploymentTargetSelector.xml
+
+# Local implementation plan
+/docs/implementation-plan.md
