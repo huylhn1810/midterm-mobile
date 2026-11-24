@@ -1,0 +1,1289 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Khán Đài — UI Review (Light Modern)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --blue: #2563eb;
+    --blue-dark: #1d4ed8;
+    --blue-soft: #eff6ff;
+    --blue-ink: #1e40af;
+    --green-soft: #ecfdf5;
+    --green-ink: #065f46;
+    --amber-soft: #fffbeb;
+    --amber-ink: #92400e;
+    --radius: 12px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.55 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button {
+    cursor: pointer;
+    min-height: 40px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-weight: 500;
+    transition: background 0.15s, border-color 0.15s, transform 0.08s;
+  }
+  button:hover { background: var(--surface-alt); border-color: #94a3b8; }
+  button:active { transform: translateY(1px); }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+  button.primary {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+  button.primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+  button.ghost {
+    border-color: transparent;
+    background: transparent;
+  }
+  button.ghost:hover { background: #e2e8f0; }
+
+  /* Header & Nav */
+  header.board {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 28px 24px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
+    background: radial-gradient(circle at 12% 20%, rgba(37, 99, 235, 0.08), transparent 45%),
+                radial-gradient(circle at 85% 10%, rgba(124, 58, 237, 0.08), transparent 40%);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--blue);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .mark {
+    display: inline-block;
+    width: 22px;
+    height: 15px;
+    border: 2.5px solid currentColor;
+    border-radius: 5px;
+  }
+  h1 { font-size: 28px; font-weight: 700; margin: 6px 0 8px; letter-spacing: -0.02em; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 14px; letter-spacing: -0.01em; }
+  h3 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+  p { margin: 0 0 10px; color: var(--muted); }
+  .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(244, 246, 249, 0.92);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 24px;
+  }
+  .nav-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav a {
+    color: var(--ink);
+    text-decoration: none;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 13px;
+  }
+  .nav a:hover { background: #e2e8f0; }
+
+  main { max-width: 1280px; margin: 0 auto; padding: 24px 24px 56px; }
+  section { scroll-margin-top: 72px; margin-top: 40px; }
+  section:first-child { margin-top: 0; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Prototype Stage */
+  .proto-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 24px;
+    align-items: start;
+  }
+  .device-stage {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .stage-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .seg {
+    display: inline-flex;
+    background: var(--bg);
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+  }
+  .seg button {
+    min-height: 34px;
+    padding: 5px 12px;
+    border: 0;
+    background: transparent;
+    border-radius: 7px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .seg button.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Phone & Landscape Frame */
+  .phone-wrap { display: flex; justify-content: center; }
+  .phone {
+    width: 100%;
+    max-width: 400px;
+    height: 740px;
+    background: var(--surface);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 28px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-md);
+  }
+  .landscape {
+    width: 100%;
+    height: 440px;
+    background: var(--surface);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    box-shadow: var(--shadow-md);
+  }
+  .land-left { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .landscape .sheet {
+    width: 240px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px;
+  }
+  .landscape .handle { display: none; }
+  .landscape .rows { max-height: none; flex: 1; }
+  .landscape .summary { margin-top: auto; border-top: 1px solid var(--line); padding-top: 10px; }
+  .status {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 18px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+  }
+  .apphead {
+    padding: 8px 16px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #1d4ed8 100%);
+    color: #fff;
+  }
+  .apphead .title {
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+  }
+  .apphead small { display: block; color: rgba(255, 255, 255, 0.8); font-size: 12px; margin-top: 2px; }
+  .badge-demo {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  /* App Toolbar */
+  .tools {
+    padding: 10px 16px 8px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background: var(--surface);
+  }
+  .search-box {
+    flex: 1.3;
+    position: relative;
+  }
+  .search-box input {
+    width: 100%;
+    height: 38px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    padding: 0 28px 0 10px;
+    font-size: 13px;
+    background: var(--surface-alt);
+  }
+  .search-box input:focus { background: var(--surface); }
+  .tools button {
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .tools button.has-filter {
+    background: var(--blue-soft);
+    border-color: #93c5fd;
+    color: var(--blue-ink);
+  }
+  .chips {
+    display: flex;
+    gap: 6px;
+    padding: 0 16px 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .chip {
+    background: var(--blue-soft);
+    color: var(--blue-ink);
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .chip-clear {
+    min-height: 28px;
+    padding: 2px 8px;
+    font-size: 12px;
+    border-radius: 6px;
+  }
+
+  /* Canvas Area */
+  .map {
+    position: relative;
+    background: var(--surface-alt);
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    border-top: 1px solid var(--line);
+  }
+  .map canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+  .maptools {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-end;
+  }
+  .maptools button {
+    width: 38px;
+    min-height: 38px;
+    padding: 0;
+    font-size: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .maptools button.reset-btn {
+    width: auto;
+    padding: 0 10px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .scale-badge {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--line);
+    padding: 4px 8px;
+    border-radius: 6px;
+    box-shadow: var(--shadow-sm);
+  }
+  .empty {
+    position: absolute;
+    left: 14px;
+    right: 64px;
+    top: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: var(--shadow-md);
+  }
+  .empty h3 { font-size: 14px; margin-bottom: 4px; }
+  .empty p { font-size: 12px; margin-bottom: 10px; }
+  .toast {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: var(--shadow-md);
+  }
+
+  /* Legend */
+  .legend {
+    padding: 8px 14px;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .seatmark {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    display: inline-block;
+    border: 1.5px solid #1d4ed8;
+    background: #2563eb;
+    flex-shrink: 0;
+  }
+  .seatmark.sel { background: #10b981; border-color: #047857; }
+  .seatmark.book { background: #cbd5e1; border-color: #94a3b8; }
+  .seatmark.lock {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+    position: relative;
+  }
+  .seatmark.lock::after {
+    content: '×';
+    position: absolute;
+    top: -4px;
+    left: 1.5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+  }
+  .tier-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  /* Bottom Sheet */
+  .sheet {
+    background: var(--surface);
+    padding: 0 16px 12px;
+    border-top: 1px solid var(--line-strong);
+  }
+  .handle {
+    display: block;
+    width: 100%;
+    border: 0;
+    min-height: 22px;
+    padding: 8px 0 4px;
+    background: transparent;
+  }
+  .handle::before {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--line-strong);
+    margin: 0 auto;
+  }
+  .sheettitle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .sheettitle strong { font-size: 15px; font-weight: 700; }
+  .sheet-sub { margin: 4px 0 6px; font-size: 12px; color: var(--muted); }
+  .sheet-warn { color: var(--amber-ink); font-weight: 500; }
+  .rows { max-height: 175px; overflow-y: auto; margin-top: 8px; border-top: 1px solid var(--line); }
+  .row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    padding: 7px 0;
+  }
+  .row .locate {
+    border: 0;
+    padding: 2px 0;
+    text-align: left;
+    flex: 1;
+    background: transparent;
+    min-height: 32px;
+  }
+  .row .locate:hover { color: var(--blue); background: transparent; }
+  .row small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; font-weight: 400; }
+  .row .remove { min-height: 32px; padding: 2px 10px; font-size: 16px; border-color: var(--line); }
+  .summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    padding-top: 6px;
+  }
+  .money { font-weight: 700; font-size: 18px; color: var(--ink); }
+  .homebar { width: 96px; height: 4px; background: #cbd5e1; border-radius: 4px; margin: 4px auto 6px; }
+
+  /* Modal Overlay inside device */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.35);
+    display: flex;
+    align-items: flex-end;
+    z-index: 10;
+  }
+  .modal {
+    width: 100%;
+    background: var(--surface);
+    padding: 14px 16px 18px;
+    border-radius: 20px 20px 0 0;
+    box-shadow: var(--shadow-md);
+  }
+  .modalhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .modal label { display: block; font-weight: 600; font-size: 13px; margin: 10px 0 5px; }
+  .modal select {
+    height: 40px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    border-radius: 8px;
+    width: 100%;
+    padding: 0 10px;
+  }
+  .actions { display: flex; gap: 8px; margin-top: 14px; }
+  .actions button { flex: 1; }
+
+  /* State Switcher Panel */
+  .switcher-group { margin-bottom: 16px; }
+  .switcher-group-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .state-list { display: flex; flex-direction: column; gap: 6px; }
+  .state-btn {
+    text-align: left;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface-alt);
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .state-btn:hover { background: var(--blue-soft); border-color: #bfdbfe; }
+  .state-btn.active {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    color: var(--blue-ink);
+  }
+  .state-btn small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .guide-box {
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .guide-box ul { margin: 6px 0 0; padding-left: 18px; }
+  .guide-box li { margin: 4px 0; }
+
+  /* Reference & Tables */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .coverage { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .coverage th, .coverage td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  .coverage th { font-weight: 600; color: var(--muted); background: var(--surface-alt); }
+  .tag-ok {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--green-soft);
+    color: var(--green-ink);
+  }
+
+  /* Approval Form */
+  form label { display: block; font-weight: 600; font-size: 13px; margin: 10px 0 6px; }
+  form select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  textarea { min-height: 92px; resize: vertical; }
+  #feedbackstatus { display: block; margin-top: 10px; font-weight: 500; color: var(--blue-ink); }
+
+  @media (max-width: 1024px) {
+    .proto-layout { grid-template-columns: 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    header.board, main { padding-left: 16px; padding-right: 16px; }
+    .landscape { flex-direction: column; height: auto; min-height: 620px; }
+    .land-left { min-height: 360px; }
+    .landscape .sheet { width: 100%; border-left: 0; border-top: 1px solid var(--line-strong); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="board" style="padding-bottom:8px">
+  <div>
+    <div class="brand"><span class="mark"></span>Khán Đài · UI Prototype Reference</div>
+    <h1 style="margin-bottom:0">Sơ đồ Sân vận động (200 ghế · 1 Canvas)</h1>
+  </div>
+</header>
+
+<main>
+  <!-- 1. Interactive Prototype + State Switcher -->
+  <section id="prototype">
+    <div class="proto-layout">
+      <div class="device-stage">
+        <div class="stage-bar">
+          <div>
+            <h2 style="margin:0">Bản thử nghiệm trực tiếp</h2>
+            <small style="color:var(--muted)">Kéo để pan, cuộn/pinch để zoom, chạm ghế để chọn hoặc bấm các kịch bản bên phải.</small>
+          </div>
+          <div class="seg" role="group" aria-label="Chế độ màn hình">
+            <button id="btn-portrait" class="active" type="button">Dọc (Portrait)</button>
+            <button id="btn-landscape" type="button">Ngang (Landscape)</button>
+          </div>
+        </div>
+        <div id="interactive" class="phone-wrap"></div>
+      </div>
+
+      <aside class="card">
+        <h3>Kiểm tra nhanh các trạng thái</h3>
+        <p style="font-size:12px">Bấm từng kịch bản để xem ngay cách UI phản hồi theo đúng tiêu chí chấm điểm.</p>
+        <div id="state-switcher"></div>
+        <div class="guide-box">
+          <strong>Thao tác hỗ trợ trên Canvas:</strong>
+          <ul>
+            <li><b>1 ngón tay:</b> Kéo để di chuyển (có giới hạn biên).</li>
+            <li><b>2 ngón / Cuộn chuột:</b> Zoom quanh tâm điểm (100%–300%).</li>
+            <li><b>Chạm ghế:</b> Tự zoom gần nếu đang ở toàn sân, chạm lần nữa để chọn/bỏ chọn.</li>
+            <li><b>Bottom Sheet:</b> Kéo/bấm mở rộng, chạm tên ghế để định vị, bấm × để bỏ chọn.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  
+
+  
+</main>
+
+<script>
+// 200 seats across 4 stands based on Bernabéu rounded-rectangle bowl:
+// Este (top) = VIP, Sur (right) = Standing, Oeste (bottom) = Standard A, Norte (left) = Standard B
+const ZONES = [
+  { key: 'Este',  tier: 'VIP',        prefix: 'VIP',   price: 500000, label: 'Este · VIP',        color: '#d97706', bg: '#fef3c7' },
+  { key: 'Sur',   tier: 'Standing',   prefix: 'STG',   price: 150000, label: 'Sur · Standing',    color: '#7c3aed', bg: '#ede9fe' },
+  { key: 'Oeste', tier: 'Standard A', prefix: 'STD-A', price: 250000, label: 'Oeste · Std A',     color: '#3b38f5', bg: '#e0e7ff' },
+  { key: 'Norte', tier: 'Standard B', prefix: 'STD-B', price: 250000, label: 'Norte · Std B',     color: '#2563eb', bg: '#dbeafe' }
+];
+
+const seats = [];
+ZONES.forEach((z, k) => {
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 10; c++) {
+      const points = [];
+      let distance = 0;
+      for (let step = 0; step <= 400; step++) {
+        const angle = (-135 + k * 90 + step * 90 / 400) * Math.PI / 180;
+        const cx = Math.cos(angle), sy = Math.sin(angle);
+        const px = 300 + (155 + r * 23) * Math.sign(cx) * Math.sqrt(Math.abs(cx));
+        const py = 260 + (115 + r * 22) * Math.sign(sy) * Math.sqrt(Math.abs(sy));
+        if (points.length) distance += Math.hypot(px - points[points.length - 1].x, py - points[points.length - 1].y);
+        points.push({ x: px, y: py, d: distance });
+      }
+      const target = distance * (0.065 + c * 0.87 / 9);
+      const pt = points.find(p => p.d >= target);
+      const n = r * 10 + c;
+      seats.push({
+        id: `${z.prefix}-${String(n + 1).padStart(2, '0')}`,
+        shortNum: String(n + 1).padStart(2, '0'),
+        zone: z.key,
+        tier: z.tier,
+        x: pt.x - 7.5,
+        y: pt.y - 6.5,
+        status: n % 11 === 7 ? 'locked' : n % 4 === 3 ? 'booked' : 'free',
+        price: z.price,
+        color: z.color,
+        bg: z.bg
+      });
+    }
+  }
+});
+
+const money = n => n.toLocaleString('vi-VN') + ' đ';
+
+class StadiumApp {
+  constructor(host) {
+    this.host = host;
+    this.selected = new Set(['VIP-01', 'STG-02']);
+    this.zone = '';
+    this.state = '';
+    this.query = '';
+    this.expanded = false;
+    this.modal = '';
+    this.zoom = 1;
+    this.tx = 0;
+    this.ty = 0;
+    this.message = '';
+    this.land = false;
+    this.render();
+  }
+
+  applyPreset(opt) {
+    this.selected = new Set(opt.selected || []);
+    this.zone = opt.zone || '';
+    this.state = opt.state || '';
+    this.query = opt.query || '';
+    this.expanded = !!opt.expanded;
+    this.modal = opt.modal || '';
+    this.zoom = opt.zoom || 1;
+    this.tx = opt.tx || 0;
+    this.ty = opt.ty || 0;
+    this.message = opt.message || '';
+    this.render();
+  }
+
+  setLandscape(isLand) {
+    this.land = isLand;
+    this.render();
+  }
+
+  matches(s) {
+    const q = this.query.trim().toLowerCase();
+    const matchQuery = !q || s.id.toLowerCase().includes(q) || s.tier.toLowerCase().includes(q);
+    const matchZone = !this.zone || s.zone === this.zone;
+    const matchState = !this.state || (this.state === 'selected' ? this.selected.has(s.id) : s.status === this.state);
+    return matchQuery && matchZone && matchState;
+  }
+
+  render() {
+    const chosen = seats.filter(s => this.selected.has(s.id));
+    const matchedCount = seats.filter(s => this.matches(s)).length;
+    const hasFilter = !!(this.zone || this.state || this.query.trim());
+    const outOfFilterCount = chosen.filter(s => !this.matches(s)).length;
+
+    const filterLabel = [
+      this.zone ? 'Khu ' + this.zone : '',
+      this.state ? ({ free: 'Trống', booked: 'Đã đặt', locked: 'Khóa', selected: 'Đang chọn' }[this.state]) : '',
+      this.query.trim() ? `"${this.query.trim()}"` : ''
+    ].filter(Boolean).join(' · ');
+
+    const chipsHTML = hasFilter
+      ? `<div class="chips"><span class="chip">${filterLabel}</span><button class="chip-clear" data-act="clear">Xóa lọc ×</button></div>`
+      : '';
+
+    const topHTML = `
+      <div class="apphead">
+        <div class="title"><span class="mark"></span>Khán Đài</div>
+        <span class="badge-demo">200 vị trí · Mock</span>
+      </div>
+      <div class="tools">
+        <div class="search-box">
+          <input type="search" data-search placeholder="Tìm mã ghế (vd: VIP-01)…" value="${this.query.replace(/"/g, '&quot;')}" aria-label="Tìm mã ghế">
+        </div>
+        <button class="${(this.zone || this.state) ? 'has-filter' : ''}" data-act="filter">Bộ lọc${(this.zone || this.state) ? ' •' : ''}</button>
+        <button data-act="legend">Chú thích</button>
+      </div>
+      ${chipsHTML}
+    `;
+
+    const mapHTML = `
+      <div class="map">
+        <canvas aria-label="Sơ đồ sân vận động 200 ghế"></canvas>
+        <div class="maptools">
+          <button data-act="plus" aria-label="Phóng to">+</button>
+          <button data-act="minus" aria-label="Thu nhỏ">−</button>
+          <button class="reset-btn" data-act="reset">Về toàn sân</button>
+        </div>
+        <span class="scale-badge">${Math.round(this.zoom * 100)}% · ${matchedCount}/200 ghế</span>
+        ${matchedCount === 0 ? `
+          <div class="empty">
+            <h3>Không có ghế phù hợp</h3>
+            <p>Thử đổi từ khóa hoặc xóa bộ lọc. Danh sách ghế đã chọn vẫn được giữ nguyên.</p>
+            <button data-act="clear">Xóa bộ lọc</button>
+          </div>` : ''}
+        ${this.message ? `<div class="toast" role="status">${this.message}</div>` : ''}
+      </div>
+    `;
+
+    const legendHTML = `
+      <div class="legend">
+        <span><i class="seatmark"></i>Trống</span>
+        <span><i class="seatmark sel"></i>Chọn ✓</span>
+        <span><i class="seatmark book"></i>Đã đặt</span>
+        <span><i class="seatmark lock"></i>Khóa</span>
+      </div>
+    `;
+
+    const sheetHTML = `
+      <div class="sheet">
+        <button class="handle" data-act="expand" aria-label="${this.expanded ? 'Thu gọn' : 'Mở rộng'} danh sách"></button>
+        <div class="sheettitle">
+          <strong>${chosen.length ? chosen.length + ' ghế đang chọn' : 'Chưa chọn ghế'}</strong>
+          ${this.land ? '' : `<button class="ghost" data-act="expand" style="min-height:30px;padding:4px 8px;font-size:12px">${this.expanded ? 'Thu gọn ↓' : 'Mở rộng ↑'}</button>`}
+        </div>
+        <div class="sheet-sub">
+          ${!chosen.length
+            ? 'Chạm một ghế xanh dương trên sơ đồ để chọn.'
+            : `${chosen.map(s => s.id).slice(0, 3).join(' · ')}${chosen.length > 3 ? ` và ${chosen.length - 3} ghế khác` : ''}`
+          }
+          ${outOfFilterCount > 0 ? `<div class="sheet-warn">Có ${outOfFilterCount} ghế nằm ngoài bộ lọc hiện tại.</div>` : ''}
+        </div>
+        ${(this.expanded || this.land) ? `
+          <div class="rows">
+            ${chosen.length
+              ? chosen.map(s => `
+                <div class="row">
+                  <button class="locate" data-locate="${s.id}">
+                    <b>${s.id}</b><span class="tier-badge" style="background:${s.bg};color:${s.color}">${s.tier}</span>
+                    <small>${money(s.price)} · Khu ${s.zone}${!this.matches(s) ? ' · Ngoài bộ lọc' : ''} · Chạm để định vị</small>
+                  </button>
+                  <button class="remove" aria-label="Bỏ chọn ${s.id}" data-remove="${s.id}">×</button>
+                </div>`).join('')
+              : '<p style="font-size:12px;padding:10px 0;margin:0">Danh sách lựa chọn sẽ hiển thị tại đây.</p>'
+            }
+          </div>` : ''}
+        <div class="summary">
+          <span style="font-size:12px;color:var(--muted)">Tổng tạm tính</span>
+          <span class="money">${money(chosen.reduce((sum, s) => sum + s.price, 0))}</span>
+        </div>
+        <button class="primary" data-act="checkout" ${chosen.length ? '' : 'disabled'} style="width:100%;margin-top:8px">Thanh toán (Mock)</button>
+      </div>
+    `;
+
+    this.host.innerHTML = this.land
+      ? `<div class="landscape"><div class="land-left">${topHTML}${mapHTML}${legendHTML}</div>${sheetHTML}${this.modal ? this.modalHTML() : ''}</div>`
+      : `<div class="phone"><div class="status"><span>9:41</span><span>5G · 100%</span></div>${topHTML}${mapHTML}${legendHTML}${sheetHTML}<div class="homebar"></div>${this.modal ? this.modalHTML() : ''}</div>`;
+
+    this.canvas = this.host.querySelector('canvas');
+    this.host.querySelectorAll('[data-act]').forEach(b => b.onclick = () => this.action(b.dataset.act));
+    this.host.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => {
+      this.selected.delete(b.dataset.remove);
+      this.render();
+    });
+    this.host.querySelectorAll('[data-locate]').forEach(b => b.onclick = () => {
+      const s = seats.find(item => item.id === b.dataset.locate);
+      this.zoom = 2.2;
+      this.tx = 300 - s.x * this.zoom;
+      this.ty = 260 - s.y * this.zoom;
+      this.clamp();
+      this.expanded = false;
+      this.message = this.matches(s) ? `Đã định vị ${s.id}` : `${s.id} nằm ngoài bộ lọc · Xóa lọc để xem rõ`;
+      this.render();
+    });
+
+    const searchInput = this.host.querySelector('[data-search]');
+    if (searchInput) {
+      searchInput.oninput = e => {
+        this.query = e.target.value;
+        this.render();
+        const nextInput = this.host.querySelector('[data-search]');
+        if (nextInput) {
+          nextInput.focus();
+          nextInput.setSelectionRange(this.query.length, this.query.length);
+        }
+      };
+    }
+
+    requestAnimationFrame(() => {
+      this.resize();
+      this.bindCanvas();
+    });
+  }
+
+  modalHTML() {
+    if (this.modal === 'filter') {
+      return `
+        <div class="overlay">
+          <div class="modal">
+            <div class="modalhead"><h3>Lọc ghế</h3><button class="ghost" data-act="close" aria-label="Đóng">×</button></div>
+            <label for="f-zone">Khán đài / Hạng vé</label>
+            <select id="f-zone" class="zone-sel">
+              <option value="">Tất cả khu vực</option>
+              ${ZONES.map(z => `<option value="${z.key}" ${this.zone === z.key ? 'selected' : ''}>${z.label}</option>`).join('')}
+            </select>
+            <label for="f-state">Trạng thái</label>
+            <select id="f-state" class="state-sel">
+              <option value="">Tất cả trạng thái</option>
+              ${Object.entries({ free: 'Trống', selected: 'Đang chọn', booked: 'Đã đặt', locked: 'Bị khóa' })
+                .map(([v, t]) => `<option value="${v}" ${v === this.state ? 'selected' : ''}>${t}</option>`).join('')}
+            </select>
+            <p style="font-size:12px;margin-top:10px">Ghế không khớp sẽ làm mờ. Danh sách đã chọn được giữ nguyên.</p>
+            <div class="actions">
+              <button data-act="clear">Xóa bộ lọc</button>
+              <button class="primary" data-act="apply">Áp dụng</button>
+            </div>
+          </div>
+        </div>`;
+    }
+    return `
+      <div class="overlay">
+        <div class="modal">
+          <div class="modalhead"><h3>Chú thích trạng thái</h3><button class="ghost" data-act="close" aria-label="Đóng">×</button></div>
+          ${[
+            ['', 'Trống', 'Có thể chạm để chọn.'],
+            ['sel', 'Đang chọn ✓', 'Chạm lại hoặc bấm × trong danh sách để bỏ chọn.'],
+            ['book', 'Đã đặt', 'Ghế đã có người đặt, không thể chọn.'],
+            ['lock', 'Bị khóa ×', 'Tạm thời không khả dụng.']
+          ].map(([c, t, d]) => `
+            <div class="row" style="border-bottom:1px solid var(--line)">
+              <i class="seatmark ${c}"></i>
+              <div><b>${t}</b><small>${d}</small></div>
+            </div>`).join('')}
+          <p style="font-size:12px;margin-top:10px">Ghế ngoài bộ lọc được làm mờ. Màu sắc thể hiện trạng thái; hạng vé phân theo 4 khán đài.</p>
+          <button class="primary" data-act="close" style="width:100%">Đã hiểu</button>
+        </div>
+      </div>`;
+  }
+
+  action(act) {
+    this.message = '';
+    if (act === 'filter') this.modal = 'filter';
+    else if (act === 'legend') this.modal = 'legend';
+    else if (act === 'close') this.modal = '';
+    else if (act === 'expand') this.expanded = !this.expanded;
+    else if (act === 'clear') { this.zone = ''; this.state = ''; this.query = ''; this.modal = ''; }
+    else if (act === 'apply') {
+      this.zone = this.host.querySelector('.zone-sel').value;
+      this.state = this.host.querySelector('.state-sel').value;
+      this.modal = '';
+    } else if (act === 'plus' || act === 'minus') {
+      this.changeZoom(this.zoom * (act === 'plus' ? 1.3 : 1 / 1.3), 300, 260);
+    } else if (act === 'reset') {
+      this.animateReset();
+      return;
+    } else if (act === 'checkout') {
+      const chosen = seats.filter(s => this.selected.has(s.id));
+      const total = chosen.reduce((sum, s) => sum + s.price, 0);
+      if (chosen.length) this.message = `Đã xác nhận đặt mẫu ${chosen.length} ghế (${money(total)}) · Chỉ mô phỏng UI`;
+    }
+    this.render();
+  }
+
+  changeZoom(z, cx, cy) {
+    z = Math.max(1, Math.min(3, z));
+    const ratio = z / this.zoom;
+    this.tx = cx - (cx - this.tx) * ratio;
+    this.ty = cy - (cy - this.ty) * ratio;
+    this.zoom = z;
+    this.clamp();
+  }
+
+  clamp() {
+    this.tx = Math.max(60 - 600 * this.zoom, Math.min(540, this.tx));
+    this.ty = Math.max(50 - 520 * this.zoom, Math.min(470, this.ty));
+  }
+
+  animateReset() {
+    const z0 = this.zoom, x0 = this.tx, y0 = this.ty;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const start = performance.now();
+    const step = now => {
+      let p = reduced ? 1 : Math.min(1, (now - start) / 280);
+      p = 1 - Math.pow(1 - p, 3);
+      this.zoom = z0 + (1 - z0) * p;
+      this.tx = x0 * (1 - p);
+      this.ty = y0 * (1 - p);
+      this.draw();
+      if (p < 1) requestAnimationFrame(step);
+      else {
+        this.message = 'Về toàn sân · Giữ nguyên bộ lọc và lựa chọn';
+        this.render();
+      }
+    };
+    requestAnimationFrame(step);
+  }
+
+  resize() {
+    if (!this.canvas) return;
+    const r = this.canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    this.canvas.width = r.width * devicePixelRatio;
+    this.canvas.height = r.height * devicePixelRatio;
+    this.w = r.width;
+    this.h = r.height;
+    this.fit = Math.min((r.width - 18) / 600, (r.height - 20) / 520);
+    this.ox = (r.width - 600 * this.fit) / 2;
+    this.oy = (r.height - 520 * this.fit) / 2;
+    this.draw();
+  }
+
+  draw() {
+    if (!this.w || !this.canvas) return;
+    const c = this.canvas.getContext('2d');
+    const d = devicePixelRatio;
+    c.setTransform(d, 0, 0, d, 0, 0);
+    c.clearRect(0, 0, this.w, this.h);
+
+    c.translate(this.ox, this.oy);
+    c.scale(this.fit, this.fit);
+    c.translate(this.tx, this.ty);
+    c.scale(this.zoom, this.zoom);
+
+    // 5-tier Architectural Slate gradient bowl (Ticketmaster / UEFA style)
+    const tierColors = ['#cbd5e1', '#d5dde6', '#e2e8f0', '#ebeef4', '#f1f5f9'];
+    for (let i = 0; i < 5; i++) {
+      const inset = i * 24;
+      const rad = Math.max(28, 100 - i * 14);
+      c.fillStyle = tierColors[i];
+      c.strokeStyle = '#ffffff';
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.roundRect(38 + inset, 40 + inset, 524 - inset * 2, 440 - inset * 2, rad);
+      c.fill();
+      c.stroke();
+    }
+
+    // Inner bowl cutout + white rim
+    c.fillStyle = '#f8fafc';
+    c.beginPath();
+    c.roundRect(168, 164, 264, 192, 26);
+    c.fill();
+    c.strokeStyle = '#cbd5e1';
+    c.lineWidth = 1.5;
+    c.stroke();
+
+    // 4 Corner Aisles (crisp white)
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = 12;
+    for (let k = 0; k < 4; k++) {
+      const angle = (-135 + k * 90) * Math.PI / 180;
+      const ax = Math.sign(Math.cos(angle)) * Math.sqrt(Math.abs(Math.cos(angle)));
+      const ay = Math.sign(Math.sin(angle)) * Math.sqrt(Math.abs(Math.sin(angle)));
+      c.beginPath();
+      c.moveTo(300 + 148 * ax, 260 + 106 * ay);
+      c.lineTo(300 + 264 * ax, 260 + 220 * ay);
+      c.stroke();
+    }
+
+    // 4 Corner Towers (D, A, B, C) in Slate Navy
+    const towers = [
+      ['D', 88, 80],
+      ['A', 512, 80],
+      ['B', 512, 440],
+      ['C', 88, 440]
+    ];
+    towers.forEach(([lbl, tx, ty]) => {
+      const grad = c.createRadialGradient(tx - 6, ty - 6, 4, tx, ty, 26);
+      grad.addColorStop(0, '#334155');
+      grad.addColorStop(1, '#0f172a');
+      c.fillStyle = grad;
+      c.strokeStyle = '#ffffff';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.arc(tx, ty, 25, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#ffffff';
+      c.font = '700 17px Inter, sans-serif';
+      c.textAlign = 'center';
+      c.fillText(lbl, tx, ty + 6);
+    });
+
+    // Natural Grass Pitch with horizontal stripes
+    for (let i = 0; i < 6; i++) {
+      c.fillStyle = i % 2 === 0 ? '#4ade80' : '#22c55e';
+      c.fillRect(195, 190 + i * (140 / 6), 205, 140 / 6 + 0.5);
+    }
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = 1.5;
+    c.strokeRect(203, 198, 189, 124);
+    c.beginPath(); c.moveTo(298, 198); c.lineTo(298, 322); c.stroke();
+    c.beginPath(); c.arc(298, 260, 25, 0, Math.PI * 2); c.stroke();
+    c.strokeRect(203, 230, 25, 60);
+    c.strokeRect(367, 230, 25, 60);
+    c.fillStyle = '#ffffff';
+    c.font = '700 11px Inter, sans-serif';
+    c.textAlign = 'center';
+    c.fillText('Sân thi đấu', 298, 286);
+
+    // 200 Seats (Ticketmaster Blue / Emerald Selected / Slate Unavailable)
+    seats.forEach(s => {
+      c.globalAlpha = this.matches(s) ? 1 : 0.14;
+      const sel = this.selected.has(s.id);
+      c.fillStyle = sel ? '#10b981' : s.status === 'booked' ? '#cbd5e1' : s.status === 'locked' ? '#f1f5f9' : '#2563eb';
+      c.strokeStyle = sel ? '#047857' : s.status === 'free' ? '#1d4ed8' : '#94a3b8';
+      c.lineWidth = sel ? 2 : 1.4;
+      c.beginPath();
+      c.roundRect(s.x, s.y, 15, 13, 3);
+      c.fill();
+      c.stroke();
+
+      if (sel || s.status === 'locked') {
+        c.fillStyle = sel ? '#ffffff' : '#64748b';
+        c.font = '700 10px Inter, sans-serif';
+        c.fillText(sel ? '✓' : '×', s.x + 7.5, s.y + 10);
+      } else if (this.zoom >= 1.8) {
+        c.fillStyle = s.status === 'booked' ? '#475569' : '#ffffff';
+        c.font = '600 6.5px Inter, sans-serif';
+        c.fillText(s.shortNum, s.x + 7.5, s.y + 9);
+      }
+    });
+
+    // Zone Labels as colored pill badges
+    c.globalAlpha = 1;
+    c.font = '700 11px Inter, sans-serif';
+    [
+      ['Este', 300, 24, 0],
+      ['Sur', 580, 260, Math.PI / 2],
+      ['Oeste', 300, 496, 0],
+      ['Norte', 20, 260, -Math.PI / 2]
+    ].forEach(([key, x, y, rot]) => {
+      const z = ZONES.find(item => item.key === key);
+      const freeCount = seats.filter(s => s.zone === key && s.status === 'free' && !this.selected.has(s.id)).length;
+      const txt = `${z.label} · ${freeCount} trống`;
+      const tw = c.measureText(txt).width + 16;
+      c.save();
+      c.translate(x, y);
+      c.rotate(rot);
+      c.fillStyle = z.color;
+      c.beginPath();
+      c.roundRect(-tw / 2, -10, tw, 20, 10);
+      c.fill();
+      c.fillStyle = '#ffffff';
+      c.fillText(txt, 0, 4);
+      c.restore();
+    });
+  }
+
+  bindCanvas() {
+    if (!this.canvas) return;
+    const pointers = new Map();
+    let start = null, moved = false, pinch = null;
+    const pos = e => {
+      const r = this.canvas.getBoundingClientRect();
+      return { x: (e.clientX - r.left - this.ox) / this.fit, y: (e.clientY - r.top - this.oy) / this.fit };
+    };
+
+    this.canvas.onpointerdown = e => {
+      this.canvas.setPointerCapture(e.pointerId);
+      const p = pos(e);
+      pointers.set(e.pointerId, p);
+      if (pointers.size === 1) { start = p; moved = false; }
+      else {
+        moved = true;
+        const a = [...pointers.values()];
+        pinch = { dist: Math.hypot(a[1].x - a[0].x, a[1].y - a[0].y) };
+      }
+    };
+
+    this.canvas.onpointermove = e => {
+      if (!pointers.has(e.pointerId)) return;
+      const p = pos(e), old = pointers.get(e.pointerId);
+      pointers.set(e.pointerId, p);
+      if (pointers.size === 2) {
+        const a = [...pointers.values()];
+        const dist = Math.hypot(a[1].x - a[0].x, a[1].y - a[0].y);
+        if (pinch && pinch.dist > 0) this.changeZoom(this.zoom * dist / pinch.dist, (a[0].x + a[1].x) / 2, (a[0].y + a[1].y) / 2);
+        pinch = { dist };
+        moved = true;
+      } else {
+        if (start && Math.hypot(p.x - start.x, p.y - start.y) > 8) moved = true;
+        if (moved) { this.tx += p.x - old.x; this.ty += p.y - old.y; this.clamp(); }
+      }
+      this.draw();
+    };
+
+    this.canvas.onpointerup = e => {
+      const p = pos(e);
+      pointers.delete(e.pointerId);
+      if (!moved && start) {
+        if (this.zoom < 1.6) {
+          this.changeZoom(2, p.x, p.y);
+          this.render();
+          return;
+        }
+        const wx = (p.x - this.tx) / this.zoom;
+        const wy = (p.y - this.ty) / this.zoom;
+        const s = seats.find(item => wx >= item.x && wx <= item.x + 15 && wy >= item.y && wy <= item.y + 13 && this.matches(item));
+        if (s) {
+          if (s.status !== 'free') {
+            this.message = s.status === 'booked' ? `Ghế ${s.id} đã được đặt.` : `Ghế ${s.id} đang bị khóa.`;
+          } else if (this.selected.has(s.id)) {
+            this.selected.delete(s.id);
+          } else {
+            this.selected.add(s.id);
+          }
+          this.render();
+        }
+      }
+      if (pointers.size === 0) { start = null; pinch = null; }
+    };
+
+    this.canvas.onpointercancel = () => { pointers.clear(); start = null; pinch = null; };
+    this.canvas.onwheel = e => {
+      e.preventDefault();
+      const p = pos(e);
+      this.changeZoom(this.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12), p.x, p.y);
+      this.draw();
+      const badge = this.host.querySelector('.scale-badge');
+      if (badge) badge.textContent = `${Math.round(this.zoom * 100)}% · ${seats.filter(s => this.matches(s)).length}/200 ghế`;
+    };
+  }
+}
+
+const app = new StadiumApp(document.getElementById('interactive'));
+
+// Portrait / Landscape toggle
+const btnPort = document.getElementById('btn-portrait');
+const btnLand = document.getElementById('btn-landscape');
+btnPort.onclick = () => { btnPort.classList.add('active'); btnLand.classList.remove('active'); app.setLandscape(false); };
+btnLand.onclick = () => { btnLand.classList.add('active'); btnPort.classList.remove('active'); app.setLandscape(true); };
+
+// State Switcher Presets
+const PRESETS = [
+  { group: 'Cơ bản & Tương tác', items: [
+    { name: '1. Toàn sân mặc định', desc: '200 vị trí, 4 khán đài, chưa chọn ghế', opt: { selected: [] } },
+    { name: '2. Zoom gần & Đang chọn', desc: 'Hiển thị số ghế, dấu ✓ xanh và tổng tiền', opt: { selected: ['VIP-01', 'VIP-02'], zoom: 2, tx: -220, ty: 30 } },
+    { name: '3. Chạm ghế không khả dụng', desc: 'Thông báo rõ khi chạm ghế đã đặt/khóa', opt: { selected: ['VIP-01'], message: 'Ghế VIP-04 đã được đặt. Hãy chọn ghế xanh dương.' } }
+  ]},
+  { group: 'Bộ lọc & Chú thích', items: [
+    { name: '4. Mở bộ lọc', desc: 'Lọc theo khán đài/hạng vé và trạng thái', opt: { selected: ['VIP-01'], modal: 'filter' } },
+    { name: '5. Đang lọc (giữ ghế cũ)', desc: 'Ghế ngoài bộ lọc mờ đi, cảnh báo ở Sheet', opt: { selected: ['VIP-01', 'STG-01'], zone: 'Sur', state: 'free' } },
+    { name: '6. Không có kết quả', desc: 'Thông báo rõ + nút xóa bộ lọc', opt: { selected: [], state: 'selected' } },
+    { name: '7. Chú thích đầy đủ', desc: 'Giải thích 4 trạng thái & ghế mờ', opt: { selected: ['VIP-01'], modal: 'legend' } }
+  ]},
+  { group: 'Bottom Sheet & Reset', items: [
+    { name: '8. Danh sách dài (8 ghế)', desc: 'Cuộn mượt, không che hết Canvas', opt: { selected: ['VIP-01', 'VIP-02', 'STG-01', 'STG-02', 'STD-A01', 'STD-A02', 'STD-B01', 'STD-B02'], expanded: true } },
+    { name: '9. Sau Reset View', desc: 'Về toàn sân, giữ nguyên lọc & lựa chọn', opt: { selected: ['VIP-01', 'VIP-02'], zone: 'Este', message: 'Về toàn sân · Giữ nguyên bộ lọc và lựa chọn' } }
+  ]}
+];
+
+const switcherHost = document.getElementById('state-switcher');
+PRESETS.forEach(group => {
+  const wrap = document.createElement('div');
+  wrap.className = 'switcher-group';
+  wrap.innerHTML = `<div class="switcher-group-title">${group.group}</div><div class="state-list"></div>`;
+  const list = wrap.querySelector('.state-list');
+  group.items.forEach(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'state-btn';
+    btn.innerHTML = `<div><b>${item.name}</b><small>${item.desc}</small></div><span>→</span>`;
+    btn.onclick = () => {
+      switcherHost.querySelectorAll('.state-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      app.applyPreset(item.opt);
+    };
+    list.appendChild(btn);
+  });
+  switcherHost.appendChild(wrap);
+});
+
+window.addEventListener('resize', () => app.resize());
+document.fonts.ready.then(() => app.draw());
+
+
+</script>
+</body>
+</html>
