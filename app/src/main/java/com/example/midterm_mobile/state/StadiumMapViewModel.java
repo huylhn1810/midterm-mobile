@@ -49,6 +49,10 @@ public class StadiumMapViewModel extends ViewModel {
         publishState();
     }
 
+    public void removeSelection(String id) {
+        if (selectedIds.remove(id)) publishState();
+    }
+
     public void clearSelection() {
         if (selectedIds.isEmpty()) {
             return;
