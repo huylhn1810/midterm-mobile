@@ -23,4 +23,13 @@
     <string name="filter_selection_note">Lọc giữ nguyên lựa chọn; vị trí mờ không nhận chạm.</string>
     <string name="legend_free_description">Xanh dương: vị trí trống, có thể chọn</string>
     <string name="legend_booked_description">Xám: vị trí đã đặt, không thể chọn</string>
+    <string name="selection_summary">%1$d vị trí đang chọn · %2$s ↕</string>
+    <string name="selection_empty">Chưa chọn vị trí. Chạm vị trí trống trên bản đồ để thêm vào danh sách.</string>
+    <string name="selection_item">%1$s · %2$s\nTrống · Đang chọn ✓ · %3$s</string>
+    <string name="outside_filter">Ngoài bộ lọc hiện tại</string>
+    <string name="locate_position">Định vị trên bản đồ</string>
+    <string name="remove_selection">Xóa</string>
+    <string name="remove_position">Bỏ chọn %1$s</string>
+    <string name="expand_selection">Mở danh sách lựa chọn</string>
+    <string name="collapse_selection">Thu gọn danh sách lựa chọn</string>
 </resources>

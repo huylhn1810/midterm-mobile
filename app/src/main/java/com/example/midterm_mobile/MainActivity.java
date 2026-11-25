@@ -2,6 +2,13 @@ package com.example.midterm_mobile;
 
 import android.os.Bundle;
 import android.widget.TextView;
+import android.widget.LinearLayout;
+import android.widget.Button;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.example.midterm_mobile.model.MapPosition;
+import com.example.midterm_mobile.state.MapUiState;
+import java.text.NumberFormat;
+import java.util.Locale;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.ArrayAdapter;
@@ -27,6 +34,83 @@ public class MainActivity extends AppCompatActivity {
     private StadiumMapViewModel viewModel;
     private StadiumMapView stadiumMapView;
     private TextView tvSheetSummary;
+    private BottomSheetBehavior<View> sheetBehavior;
+    private View selectionSheet;
+    private LinearLayout selectionList;
+    private final NumberFormat currency = NumberFormat.getCurrencyInstance(new Locale("vi", "VN"));
+
+    private void setupSheet() {
+        selectionSheet = findViewById(R.id.selection_sheet);
+        selectionList = findViewById(R.id.selection_list);
+        sheetBehavior = BottomSheetBehavior.from(selectionSheet);
+        sheetBehavior.setFitToContents(true);
+        sheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
+        View root = findViewById(R.id.main);
+        root.addOnLayoutChangeListener((v, left, top, right, bottom, ol, ot, or, ob) -> {
+            int available = root.getHeight() - root.getPaddingTop() - root.getPaddingBottom();
+            int height = Math.max(dp(64), (int) (available * 0.42f));
+            if (selectionSheet.getLayoutParams().height != height) {
+                selectionSheet.getLayoutParams().height = height;
+                selectionSheet.requestLayout();
+            }
+        });
+        tvSheetSummary.setOnClickListener(v -> sheetBehavior.setState(
+                sheetBehavior.getState() == BottomSheetBehavior.STATE_EXPANDED
+                        ? BottomSheetBehavior.STATE_COLLAPSED : BottomSheetBehavior.STATE_EXPANDED));
+        sheetBehavior.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
+            @Override public void onStateChanged(View sheet, int state) {
+                tvSheetSummary.setContentDescription(tvSheetSummary.getText() + ", " + getString(
+                        state == BottomSheetBehavior.STATE_EXPANDED ? R.string.collapse_selection : R.string.expand_selection));
+            }
+            @Override public void onSlide(View sheet, float offset) { }
+        });
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private void renderSelection(MapUiState state) {
+        int count = state.getSelectedIds().size();
+        tvSheetSummary.setText(getString(R.string.selection_summary, count,
+                currency.format(state.getSelectedTotalPrice())));
+        tvSheetSummary.setContentDescription(tvSheetSummary.getText() + ", " + getString(
+                sheetBehavior.getState() == BottomSheetBehavior.STATE_EXPANDED
+                        ? R.string.collapse_selection : R.string.expand_selection));
+        selectionList.removeAllViews();
+        if (count == 0) {
+            TextView empty = new TextView(this);
+            empty.setText(R.string.selection_empty);
+            empty.setPadding(0, dp(12), 0, dp(12));
+            selectionList.addView(empty);
+            return;
+        }
+        for (MapPosition position : state.getPositions()) {
+            if (!state.getSelectedIds().contains(position.getId())) continue;
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            Button locate = new Button(this);
+            locate.setAllCaps(false);
+            locate.setGravity(android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
+            locate.setText(getString(R.string.selection_item, position.getId(), position.getZone().getLabel(),
+                    currency.format(position.getPrice())) + (state.matches(position) ? "" : "\n" + getString(R.string.outside_filter)));
+            locate.setContentDescription(locate.getText() + ", " + getString(R.string.locate_position));
+            locate.setOnClickListener(v -> {
+                int[] mapLocation = new int[2], sheetLocation = new int[2];
+                stadiumMapView.getLocationInWindow(mapLocation);
+                selectionSheet.getLocationInWindow(sheetLocation);
+                stadiumMapView.locatePosition(position, sheetLocation[1] - mapLocation[1]);
+            });
+            row.addView(locate, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            Button remove = new Button(this);
+            remove.setText(R.string.remove_selection);
+            remove.setContentDescription(getString(R.string.remove_position, position.getId()));
+            remove.setOnClickListener(v -> viewModel.removeSelection(position.getId()));
+            row.addView(remove, new LinearLayout.LayoutParams(dp(72), LinearLayout.LayoutParams.WRAP_CONTENT));
+            selectionList.addView(row);
+        }
+    }
+
     private EditText search;
     private Spinner zoneFilter, statusFilter;
     private String[] zoneLabels, statusLabels;
@@ -106,6 +190,7 @@ public class MainActivity extends AppCompatActivity {
 
         viewModel = new ViewModelProvider(this).get(StadiumMapViewModel.class);
         setupFilters();
+        setupSheet();
         stadiumMapView.setOnPositionClickListener(position -> {
             if (position.getBaseStatus() == com.example.midterm_mobile.model.PositionStatus.FREE) {
                 viewModel.toggleSelection(position.getId());
@@ -132,12 +217,7 @@ public class MainActivity extends AppCompatActivity {
                             ? getString(R.string.no_query) : "\"" + filter.getQuery() + "\"");
             ((TextView) findViewById(R.id.filter_summary)).setText(conditions + "\n"
                     + getString(matches == 0 ? R.string.no_matches : R.string.filter_selection_note));
-            int count = state.getSelectedIds().size();
-            if (count == 0) {
-                tvSheetSummary.setText(R.string.sheet_placeholder_empty);
-            } else {
-                tvSheetSummary.setText(count + " vị trí đang chọn");
-            }
+            renderSelection(state);
         });
     }
 }

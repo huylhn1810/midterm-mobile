@@ -47,6 +47,31 @@ public class StadiumMapView extends View {
     private final Paint[] towerPaints = new Paint[4];
     private final RectF tempRect = new RectF();
     private final int[] freeCounts = new int[4];
+    private String highlightedId;
+    private final Runnable clearHighlight = () -> {
+        highlightedId = null;
+        invalidate();
+    };
+
+    public void locatePosition(MapPosition position, float visibleBottom) {
+        cancelReset();
+        viewport.scale = Math.max(viewport.scale, viewport.minScale * 3f);
+        viewport.offsetX = getWidth() / 2f - (position.getX() + position.getWidth() / 2f) * viewport.scale;
+        viewport.offsetY = Math.max(1f, Math.min(getHeight(), visibleBottom)) / 2f
+                - (position.getY() + position.getHeight() / 2f) * viewport.scale;
+        float desiredY = viewport.offsetY;
+        viewport.clamp();
+        // The sheet covers the lower part of the View: clamp against the visible area
+        // when locating, so even the last row can be brought above the sheet.
+        float visibleHeight = Math.max(1f, Math.min(getHeight(), visibleBottom));
+        float contentHeight = StadiumMockData.WORLD_HEIGHT * viewport.scale;
+        viewport.offsetY = contentHeight <= visibleHeight ? (visibleHeight - contentHeight) / 2f
+                : Math.max(visibleHeight - contentHeight, Math.min(0f, desiredY));
+        highlightedId = position.getId();
+        removeCallbacks(clearHighlight);
+        postDelayed(clearHighlight, 1800);
+        invalidate();
+    }
 
     private final MapViewport viewport = new MapViewport();
     private ScaleGestureDetector scaleDetector;
@@ -92,6 +117,7 @@ public class StadiumMapView extends View {
     @Override
     protected void onDetachedFromWindow() {
         cancelReset();
+        removeCallbacks(clearHighlight);
         super.onDetachedFromWindow();
     }
 
@@ -369,6 +395,12 @@ public class StadiumMapView extends View {
             fillPaint.setAlpha(255);
             strokePaint.setAlpha(255);
             textPaint.setAlpha(255);
+            if (pos.getId().equals(highlightedId)) {
+                strokePaint.setColor(0xFFEA580C);
+                strokePaint.setStrokeWidth(3f);
+                tempRect.inset(-3f, -3f);
+                canvas.drawRoundRect(tempRect, 5f, 5f, strokePaint);
+            }
         }
     }
 
