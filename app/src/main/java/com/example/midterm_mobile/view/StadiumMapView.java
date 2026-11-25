@@ -129,7 +129,7 @@ public class StadiumMapView extends View {
                 if (uiState != null && positionClickListener != null) {
                     float x = viewport.worldX(event.getX()), y = viewport.worldY(event.getY());
                     for (MapPosition position : uiState.getPositions()) {
-                        if (position.contains(x, y)) {
+                        if (uiState.matches(position) && position.contains(x, y)) {
                             positionClickListener.accept(position);
                             break;
                         }
@@ -348,6 +348,9 @@ public class StadiumMapView extends View {
                 strokePaint.setStrokeWidth(1.4f);
             }
 
+            boolean matches = uiState.matches(pos);
+            fillPaint.setAlpha(matches ? 255 : 40);
+            strokePaint.setAlpha(matches ? 255 : 40);
             tempRect.set(pos.getX(), pos.getY(), pos.getX() + pos.getWidth(), pos.getY() + pos.getHeight());
             canvas.drawRoundRect(tempRect, 3f, 3f, fillPaint);
             canvas.drawRoundRect(tempRect, 3f, 3f, strokePaint);
@@ -355,12 +358,17 @@ public class StadiumMapView extends View {
             if (isSelected) {
                 textPaint.setColor(Color.WHITE);
                 textPaint.setTextSize(10f);
+                textPaint.setAlpha(matches ? 255 : 40);
                 canvas.drawText("✓", pos.getX() + 7.5f, pos.getY() + 10f, textPaint);
             } else if (status == PositionStatus.LOCKED) {
                 textPaint.setColor(0xFF64748B);
                 textPaint.setTextSize(10f);
+                textPaint.setAlpha(matches ? 255 : 40);
                 canvas.drawText("×", pos.getX() + 7.5f, pos.getY() + 10f, textPaint);
             }
+            fillPaint.setAlpha(255);
+            strokePaint.setAlpha(255);
+            textPaint.setAlpha(255);
         }
     }
 
