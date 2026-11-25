@@ -10,4 +10,17 @@
     <string name="zoom_in">Phóng to</string>
     <string name="zoom_out">Thu nhỏ</string>
     <string name="reset_view">Đặt lại góc nhìn</string>
+    <string name="search_positions">Tìm mã vị trí (VD: VIP-01)</string>
+    <string name="filter_zone">Lọc theo khu</string>
+    <string name="filter_status">Lọc theo trạng thái</string>
+    <string name="clear_filters">Xóa lọc</string>
+    <string name="all_zones">Tất cả khu</string>
+    <string name="all_statuses">Mọi trạng thái</string>
+    <string name="filter_selected">Đang chọn</string>
+    <string name="filter_results">%1$d/200 vị trí · %2$s · %3$s · %4$s</string>
+    <string name="no_query">Không tìm mã</string>
+    <string name="no_matches">Không có vị trí phù hợp. Hãy đổi điều kiện hoặc xóa lọc.</string>
+    <string name="filter_selection_note">Lọc giữ nguyên lựa chọn; vị trí mờ không nhận chạm.</string>
+    <string name="legend_free_description">Xanh dương: vị trí trống, có thể chọn</string>
+    <string name="legend_booked_description">Xám: vị trí đã đặt, không thể chọn</string>
 </resources>

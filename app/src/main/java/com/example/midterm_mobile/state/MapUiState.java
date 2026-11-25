@@ -31,6 +31,18 @@ public final class MapUiState {
         return filter;
     }
 
+    public boolean matches(MapPosition position) {
+        return filter.matches(position, selectedIds);
+    }
+
+    public int getMatchCount() {
+        int count = 0;
+        for (MapPosition position : positions) {
+            if (matches(position)) count++;
+        }
+        return count;
+    }
+
     public long getSelectedTotalPrice() {
         long total = 0L;
         for (MapPosition position : positions) {
