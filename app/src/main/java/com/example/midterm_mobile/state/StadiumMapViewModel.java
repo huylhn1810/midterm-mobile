@@ -62,7 +62,13 @@ public class StadiumMapViewModel extends ViewModel {
     }
 
     public void updateFilter(MapFilter filter) {
-        this.currentFilter = filter == null ? MapFilter.EMPTY : filter;
+        MapFilter next = filter == null ? MapFilter.EMPTY : filter;
+        if (currentFilter.getQuery().equals(next.getQuery())
+                && currentFilter.getZone() == next.getZone()
+                && java.util.Objects.equals(currentFilter.getStatusFilter(), next.getStatusFilter())) {
+            return;
+        }
+        this.currentFilter = next;
         publishState();
     }
 

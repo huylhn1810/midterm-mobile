@@ -46,7 +46,10 @@ public class StadiumMapView extends View {
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint[] towerPaints = new Paint[4];
     private final RectF tempRect = new RectF();
+    private static final StadiumZone[] ZONES = StadiumZone.values();
     private final int[] freeCounts = new int[4];
+    private final String[] badgeLabels = new String[4];
+    private final float[] badgeWidths = new float[4];
     private String highlightedId;
     private final Runnable clearHighlight = () -> {
         highlightedId = null;
@@ -193,9 +196,21 @@ public class StadiumMapView extends View {
         touchSlop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
         scaleDetector = new ScaleGestureDetector(getContext(),
                 new ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                    private float focusX, focusY;
+
+                    @Override
+                    public boolean onScaleBegin(ScaleGestureDetector detector) {
+                        focusX = detector.getFocusX();
+                        focusY = detector.getFocusY();
+                        return true;
+                    }
+
                     @Override
                     public boolean onScale(ScaleGestureDetector detector) {
-                        viewport.zoom(detector.getScaleFactor(), detector.getFocusX(), detector.getFocusY());
+                        viewport.zoom(detector.getScaleFactor(), focusX, focusY);
+                        viewport.pan(detector.getFocusX() - focusX, detector.getFocusY() - focusY);
+                        focusX = detector.getFocusX();
+                        focusY = detector.getFocusY();
                         invalidate();
                         return true;
                     }
@@ -222,6 +237,20 @@ public class StadiumMapView extends View {
 
     public void submitState(@Nullable MapUiState state) {
         this.uiState = state;
+        java.util.Arrays.fill(freeCounts, 0);
+        if (state != null) {
+            for (MapPosition position : state.getPositions()) {
+                if (position.getBaseStatus() == PositionStatus.FREE
+                        && !state.getSelectedIds().contains(position.getId())) {
+                    freeCounts[position.getZone().getStandIndex()]++;
+                }
+            }
+        }
+        textPaint.setTextSize(11f);
+        for (int i = 0; i < ZONES.length; i++) {
+            badgeLabels[i] = ZONES[i].getLabel() + " · " + freeCounts[i] + " trống";
+            badgeWidths[i] = textPaint.measureText(badgeLabels[i]) + 16f;
+        }
         invalidate();
     }
 
@@ -337,9 +366,6 @@ public class StadiumMapView extends View {
     }
 
     private void drawPositions(Canvas canvas) {
-        for (int i = 0; i < freeCounts.length; i++) {
-            freeCounts[i] = 0;
-        }
         if (uiState == null) {
             return;
         }
@@ -351,10 +377,6 @@ public class StadiumMapView extends View {
             MapPosition pos = positions.get(i);
             boolean isSelected = selectedIds.contains(pos.getId());
             PositionStatus status = pos.getBaseStatus();
-
-            if (status == PositionStatus.FREE && !isSelected) {
-                freeCounts[pos.getZone().getStandIndex()]++;
-            }
 
             if (isSelected) {
                 fillPaint.setColor(0xFF10B981);
@@ -406,11 +428,11 @@ public class StadiumMapView extends View {
 
     private void drawZoneBadges(Canvas canvas) {
         textPaint.setTextSize(11f);
-        StadiumZone[] zones = StadiumZone.values();
-        for (int i = 0; i < zones.length; i++) {
-            StadiumZone zone = zones[i];
-            String label = zone.getLabel() + " · " + freeCounts[i] + " trống";
-            float pillWidth = textPaint.measureText(label) + 16f;
+        if (uiState == null) return;
+        for (int i = 0; i < ZONES.length; i++) {
+            StadiumZone zone = ZONES[i];
+            String label = badgeLabels[i];
+            float pillWidth = badgeWidths[i];
 
             canvas.save();
             canvas.translate(BADGE_X[i], BADGE_Y[i]);

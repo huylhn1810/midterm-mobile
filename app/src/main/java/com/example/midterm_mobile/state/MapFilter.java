@@ -4,7 +4,6 @@ import androidx.annotation.Nullable;
 
 import com.example.midterm_mobile.model.StadiumZone;
 import com.example.midterm_mobile.model.MapPosition;
-import java.util.Locale;
 import java.util.Set;
 
 public final class MapFilter {
@@ -40,9 +39,12 @@ public final class MapFilter {
 
     public boolean matches(MapPosition position, Set<String> selectedIds) {
         if (zone != null && position.getZone() != zone) return false;
-        if (!position.getId().toLowerCase(Locale.ROOT).contains(query.toLowerCase(Locale.ROOT))) {
-            return false;
+        boolean queryMatches = query.isEmpty();
+        String id = position.getId();
+        for (int i = 0; !queryMatches && i <= id.length() - query.length(); i++) {
+            queryMatches = id.regionMatches(true, i, query, 0, query.length());
         }
+        if (!queryMatches) return false;
         if (statusFilter == null || statusFilter.isEmpty()) return true;
         if (SELECTED.equals(statusFilter)) return selectedIds.contains(position.getId());
         return position.getBaseStatus().name().equals(statusFilter);
