@@ -71,6 +71,15 @@ public final class MapPosition {
     }
 
     public boolean contains(float worldX, float worldY) {
-        return worldX >= x && worldX <= x + width && worldY >= y && worldY <= y + height;
+        if (worldX < x || worldX > x + width || worldY < y || worldY > y + height) {
+            return false;
+        }
+        // Match the rounded rectangle drawn by StadiumMapView, including corner gaps.
+        float radius = Math.min(3f, Math.min(width, height) / 2f);
+        float nearestX = Math.max(x + radius, Math.min(x + width - radius, worldX));
+        float nearestY = Math.max(y + radius, Math.min(y + height - radius, worldY));
+        float dx = worldX - nearestX, dy = worldY - nearestY;
+        // Small tolerance for subtraction of fractional world coordinates at the border.
+        return dx * dx + dy * dy <= radius * radius + 0.001f;
     }
 }
