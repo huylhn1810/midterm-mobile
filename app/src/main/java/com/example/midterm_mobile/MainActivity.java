@@ -43,6 +43,7 @@ public class MainActivity extends AppCompatActivity {
         selectionSheet = findViewById(R.id.selection_sheet);
         selectionList = findViewById(R.id.selection_list);
         sheetBehavior = BottomSheetBehavior.from(selectionSheet);
+        sheetBehavior.setSaveFlags(BottomSheetBehavior.SAVE_ALL);
         sheetBehavior.setFitToContents(true);
         sheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
         View root = findViewById(R.id.main);
@@ -148,6 +149,13 @@ public class MainActivity extends AppCompatActivity {
         };
         zoneFilter.setOnItemSelectedListener(listener);
         statusFilter.setOnItemSelectedListener(listener);
+        search.setOnEditorActionListener((v, action, event) -> {
+            if (action != android.view.inputmethod.EditorInfo.IME_ACTION_DONE) return false;
+            ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE))
+                    .hideSoftInputFromWindow(search.getWindowToken(), 0);
+            search.clearFocus();
+            return true;
+        });
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) { publishFilter(); }
@@ -181,7 +189,9 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            Insets keyboard = insets.getInsets(WindowInsetsCompat.Type.ime());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right,
+                    Math.max(systemBars.bottom, keyboard.bottom));
             return insets;
         });
 
