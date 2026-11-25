@@ -1,6 +1,10 @@
 package com.example.midterm_mobile.view;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
+import android.view.MotionEvent;
+import android.view.ScaleGestureDetector;
+import android.view.ViewConfiguration;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -44,9 +48,101 @@ public class StadiumMapView extends View {
     private final RectF tempRect = new RectF();
     private final int[] freeCounts = new int[4];
 
-    private float fitScale = 1f;
-    private float offsetX = 0f;
-    private float offsetY = 0f;
+    private final MapViewport viewport = new MapViewport();
+    private ScaleGestureDetector scaleDetector;
+    private ValueAnimator resetAnimator;
+    private float downX, downY, lastX, lastY;
+    private int touchSlop;
+    private boolean moved, multiTouch;
+    private java.util.function.Consumer<MapPosition> positionClickListener;
+
+    public void setOnPositionClickListener(java.util.function.Consumer<MapPosition> listener) {
+        positionClickListener = listener;
+    }
+
+    public void zoomBy(float factor) {
+        cancelReset();
+        viewport.zoom(factor, getWidth() / 2f, getHeight() / 2f);
+        invalidate();
+    }
+
+    private void cancelReset() {
+        if (resetAnimator != null) {
+            resetAnimator.cancel();
+            resetAnimator = null;
+        }
+    }
+
+    public void resetView() {
+        cancelReset();
+        final float scale = viewport.scale, x = viewport.offsetX, y = viewport.offsetY;
+        resetAnimator = ValueAnimator.ofFloat(0f, 1f);
+        resetAnimator.setDuration(280);
+        resetAnimator.addUpdateListener(animation -> {
+            float t = (float) animation.getAnimatedValue();
+            viewport.scale = scale + (viewport.minScale - scale) * t;
+            viewport.offsetX = x + (viewport.fitX() - x) * t;
+            viewport.offsetY = y + (viewport.fitY() - y) * t;
+            viewport.clamp();
+            invalidate();
+        });
+        resetAnimator.start();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        cancelReset();
+        super.onDetachedFromWindow();
+    }
+
+    @Override
+    public boolean performClick() {
+        super.performClick();
+        return true;
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            cancelReset();
+            downX = lastX = event.getX();
+            downY = lastY = event.getY();
+            moved = multiTouch = false;
+            getParent().requestDisallowInterceptTouchEvent(true);
+        }
+        if (event.getPointerCount() > 1) multiTouch = true;
+        scaleDetector.onTouchEvent(event);
+        if (action == MotionEvent.ACTION_MOVE && !multiTouch) {
+            float x = event.getX(), y = event.getY();
+            if (!moved && Math.hypot(x - downX, y - downY) > touchSlop) moved = true;
+            if (moved) {
+                viewport.pan(x - lastX, y - lastY);
+                invalidate();
+            }
+            lastX = x;
+            lastY = y;
+        } else if (action == MotionEvent.ACTION_UP) {
+            if (!moved && !multiTouch
+                    && Math.hypot(event.getX() - downX, event.getY() - downY) <= touchSlop) {
+                performClick();
+                if (uiState != null && positionClickListener != null) {
+                    float x = viewport.worldX(event.getX()), y = viewport.worldY(event.getY());
+                    for (MapPosition position : uiState.getPositions()) {
+                        if (position.contains(x, y)) {
+                            positionClickListener.accept(position);
+                            break;
+                        }
+                    }
+                }
+            }
+            getParent().requestDisallowInterceptTouchEvent(false);
+        } else if (action == MotionEvent.ACTION_CANCEL) {
+            moved = true;
+            getParent().requestDisallowInterceptTouchEvent(false);
+        }
+        return true;
+    }
 
     @Nullable
     private MapUiState uiState;
@@ -67,6 +163,17 @@ public class StadiumMapView extends View {
     }
 
     private void init() {
+        setClickable(true);
+        touchSlop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
+        scaleDetector = new ScaleGestureDetector(getContext(),
+                new ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                    @Override
+                    public boolean onScale(ScaleGestureDetector detector) {
+                        viewport.zoom(detector.getScaleFactor(), detector.getFocusX(), detector.getFocusY());
+                        invalidate();
+                        return true;
+                    }
+                });
         fillPaint.setStyle(Paint.Style.FILL);
         strokePaint.setStyle(Paint.Style.STROKE);
         textPaint.setTextAlign(Paint.Align.CENTER);
@@ -98,11 +205,8 @@ public class StadiumMapView extends View {
         if (w <= 0 || h <= 0) {
             return;
         }
-        float scaleX = (w - 18f) / StadiumMockData.WORLD_WIDTH;
-        float scaleY = (h - 20f) / StadiumMockData.WORLD_HEIGHT;
-        fitScale = Math.max(0.1f, Math.min(scaleX, scaleY));
-        offsetX = (w - StadiumMockData.WORLD_WIDTH * fitScale) / 2f;
-        offsetY = (h - StadiumMockData.WORLD_HEIGHT * fitScale) / 2f;
+        cancelReset();
+        viewport.resize(w, h, StadiumMockData.WORLD_WIDTH, StadiumMockData.WORLD_HEIGHT);
     }
 
     @Override
@@ -113,8 +217,8 @@ public class StadiumMapView extends View {
         }
 
         canvas.save();
-        canvas.translate(offsetX, offsetY);
-        canvas.scale(fitScale, fitScale);
+        canvas.translate(viewport.offsetX, viewport.offsetY);
+        canvas.scale(viewport.scale, viewport.scale);
 
         drawBowl(canvas);
         drawAisles(canvas);

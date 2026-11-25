@@ -34,6 +34,18 @@ public class MainActivity extends AppCompatActivity {
         tvSheetSummary = findViewById(R.id.tv_sheet_summary);
 
         viewModel = new ViewModelProvider(this).get(StadiumMapViewModel.class);
+        stadiumMapView.setOnPositionClickListener(position -> {
+            if (position.getBaseStatus() == com.example.midterm_mobile.model.PositionStatus.FREE) {
+                viewModel.toggleSelection(position.getId());
+            } else {
+                android.widget.Toast.makeText(this, position.getId() + ": "
+                        + (position.getBaseStatus() == com.example.midterm_mobile.model.PositionStatus.BOOKED
+                        ? "Vị trí đã được đặt" : "Vị trí đang bị khóa"), android.widget.Toast.LENGTH_SHORT).show();
+            }
+        });
+        findViewById(R.id.btn_zoom_in).setOnClickListener(v -> stadiumMapView.zoomBy(1.25f));
+        findViewById(R.id.btn_zoom_out).setOnClickListener(v -> stadiumMapView.zoomBy(0.8f));
+        findViewById(R.id.btn_reset_view).setOnClickListener(v -> stadiumMapView.resetView());
         viewModel.getUiState().observe(this, state -> {
             stadiumMapView.submitState(state);
             int count = state.getSelectedIds().size();
