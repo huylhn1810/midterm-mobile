@@ -46,24 +46,4 @@
     <string name="collapse_selection">Thu gọn danh sách lựa chọn</string>
     <string name="toast_seat_booked">%1$s đã được đặt</string>
     <string name="toast_seat_locked">%1$s đang bị khóa</string>
-
-    <!-- Legacy keys kept temporarily until ui-shell merges -->
-    <string name="header_title">Khán Đài</string>
-    <string name="sheet_placeholder_empty">Chưa chọn vị trí · Chế độ xem toàn sân</string>
-    <string name="filter_zone">Lọc theo khu</string>
-    <string name="filter_status">Lọc theo trạng thái</string>
-    <string name="all_zones">Tất cả khu</string>
-    <string name="all_statuses">Mọi trạng thái</string>
-    <string name="filter_selected">Đang chọn</string>
-    <string name="filter_results">%1$d/200 vị trí · %2$s · %3$s · %4$s</string>
-    <string name="no_query">Không tìm mã</string>
-    <string name="no_matches">Không có vị trí phù hợp. Hãy đổi điều kiện hoặc xóa lọc.</string>
-    <string name="filter_selection_note">Lọc giữ nguyên lựa chọn; vị trí mờ không nhận chạm.</string>
-    <string name="legend_free_description">Xanh dương: vị trí trống, có thể chọn</string>
-    <string name="legend_booked_description">Xám: vị trí đã đặt, không thể chọn</string>
-    <string name="selection_summary">%1$d vị trí đang chọn · %2$s ↕</string>
-    <string name="selection_empty">Chưa chọn vị trí. Chạm vị trí trống trên bản đồ để thêm vào danh sách.</string>
-    <string name="selection_item">%1$s · %2$s\nTrống · Đang chọn ✓ · %3$s</string>
-    <string name="outside_filter">Ngoài bộ lọc hiện tại</string>
-    <string name="remove_selection">Xóa</string>
 </resources>
