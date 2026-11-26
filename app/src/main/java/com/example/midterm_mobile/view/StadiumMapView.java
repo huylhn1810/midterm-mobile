@@ -2,9 +2,7 @@ package com.example.midterm_mobile.view;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
-import android.view.MotionEvent;
-import android.view.ScaleGestureDetector;
-import android.view.ViewConfiguration;
+import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -13,7 +11,10 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.util.AttributeSet;
+import android.view.MotionEvent;
+import android.view.ScaleGestureDetector;
 import android.view.View;
+import android.view.ViewConfiguration;
 
 import androidx.annotation.Nullable;
 
@@ -29,17 +30,24 @@ import java.util.Set;
 // Renders the stadium and 200 positions on a single Canvas, reusing Paint and RectF objects
 public class StadiumMapView extends View {
 
-    private static final int[] TIER_COLORS = {
+    private static final int[] LIGHT_TIER_COLORS = {
             0xFFCBD5E1, 0xFFD5DDE6, 0xFFE2E8F0, 0xFFEBEEF4, 0xFFF1F5F9
     };
+    private static final int[] DARK_TIER_COLORS = {
+            0xFF1E293B, 0xFF1A2436, 0xFF162032, 0xFF131C2E, 0xFF0F172A
+    };
 
-    private static final String[] TOWER_LABELS = {"D", "A", "B", "C"};
+    private static final int HIGHLIGHT_RING_COLOR = 0xFFF97316;
+
     private static final float[] TOWER_X = {88f, 512f, 512f, 88f};
     private static final float[] TOWER_Y = {80f, 80f, 440f, 440f};
 
     private static final float[] BADGE_X = {300f, 580f, 300f, 20f};
     private static final float[] BADGE_Y = {24f, 260f, 496f, 260f};
     private static final float[] BADGE_ROT = {0f, 90f, 0f, -90f};
+    private static final String[] STATIC_BADGE_LABELS = {
+            "ESTE · VIP", "SUR · STANDING", "OESTE · STD A", "NORTE · STD B"
+    };
 
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -47,9 +55,28 @@ public class StadiumMapView extends View {
     private final Paint[] towerPaints = new Paint[4];
     private final RectF tempRect = new RectF();
     private static final StadiumZone[] ZONES = StadiumZone.values();
-    private final int[] freeCounts = new int[4];
-    private final String[] badgeLabels = new String[4];
     private final float[] badgeWidths = new float[4];
+
+    private int[] tierColors;
+    private int bowlStrokeColor;
+    private int aisleStrokeColor;
+    private int innerTrackFillColor;
+    private int innerTrackStrokeColor;
+    private int turfStripeLightColor;
+    private int turfStripeDarkColor;
+    private int pitchLineColor;
+    private int seatFreeFillColor;
+    private int seatFreeStrokeColor;
+    private int seatSelectedFillColor;
+    private int seatSelectedStrokeColor;
+    private int seatSelectedTextColor;
+    private int seatBookedFillColor;
+    private int seatBookedStrokeColor;
+    private int seatLockedFillColor;
+    private int seatLockedStrokeColor;
+    private int seatLockedTextColor;
+    private int towerStrokeColor;
+
     private String highlightedId;
     private final Runnable clearHighlight = () -> {
         highlightedId = null;
@@ -57,19 +84,36 @@ public class StadiumMapView extends View {
     };
 
     public void locatePosition(MapPosition position, float visibleBottom) {
+        locatePosition(position, getWidth(), visibleBottom);
+    }
+
+    public void locatePosition(MapPosition position, float visibleRight, float visibleBottom) {
+        if (position == null) {
+            return;
+        }
         cancelReset();
-        viewport.scale = Math.max(viewport.scale, viewport.minScale * 3f);
-        viewport.offsetX = getWidth() / 2f - (position.getX() + position.getWidth() / 2f) * viewport.scale;
-        viewport.offsetY = Math.max(1f, Math.min(getHeight(), visibleBottom)) / 2f
-                - (position.getY() + position.getHeight() / 2f) * viewport.scale;
-        float desiredY = viewport.offsetY;
-        viewport.clamp();
-        // The sheet covers the lower part of the View: clamp against the visible area
-        // when locating, so even the last row can be brought above the sheet.
+        viewport.scale = Math.min(viewport.minScale * 5f,
+                Math.max(viewport.scale, viewport.minScale * 3f));
+
+        float visibleWidth = Math.max(1f, Math.min(getWidth(), visibleRight));
         float visibleHeight = Math.max(1f, Math.min(getHeight(), visibleBottom));
+
+        float centerX = position.getX() + position.getWidth() / 2f;
+        float centerY = position.getY() + position.getHeight() / 2f;
+        float desiredX = visibleWidth / 2f - centerX * viewport.scale;
+        float desiredY = visibleHeight / 2f - centerY * viewport.scale;
+
+        // Clamp against the unobstructed viewport rect so the target seat stays
+        // clear of both the portrait bottom sheet and landscape right sheet.
+        float contentWidth = StadiumMockData.WORLD_WIDTH * viewport.scale;
         float contentHeight = StadiumMockData.WORLD_HEIGHT * viewport.scale;
-        viewport.offsetY = contentHeight <= visibleHeight ? (visibleHeight - contentHeight) / 2f
+        viewport.offsetX = contentWidth <= visibleWidth
+                ? (visibleWidth - contentWidth) / 2f
+                : Math.max(visibleWidth - contentWidth, Math.min(0f, desiredX));
+        viewport.offsetY = contentHeight <= visibleHeight
+                ? (visibleHeight - contentHeight) / 2f
                 : Math.max(visibleHeight - contentHeight, Math.min(0f, desiredY));
+
         highlightedId = position.getId();
         removeCallbacks(clearHighlight);
         postDelayed(clearHighlight, 1800);
@@ -220,6 +264,52 @@ public class StadiumMapView extends View {
         textPaint.setTextAlign(Paint.Align.CENTER);
         textPaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
 
+        boolean isNight = (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        if (isNight) {
+            tierColors = DARK_TIER_COLORS;
+            bowlStrokeColor = 0xFF334155;
+            aisleStrokeColor = 0xFF334155;
+            innerTrackFillColor = 0xFF0B1220;
+            innerTrackStrokeColor = 0xFF334155;
+            turfStripeLightColor = 0xFF15803D;
+            turfStripeDarkColor = 0xFF166534;
+            pitchLineColor = 0xFFDCFCE7;
+            seatFreeFillColor = 0xFF3B82F6;
+            seatFreeStrokeColor = 0xFF60A5FA;
+            seatSelectedFillColor = 0xFF10B981;
+            seatSelectedStrokeColor = 0xFF34D399;
+            seatSelectedTextColor = Color.WHITE;
+            seatBookedFillColor = 0xFF334155;
+            seatBookedStrokeColor = 0xFF64748B;
+            seatLockedFillColor = 0xFF1E293B;
+            seatLockedStrokeColor = 0xFF64748B;
+            seatLockedTextColor = 0xFF94A3B8;
+            towerStrokeColor = 0xFF475569;
+        } else {
+            tierColors = LIGHT_TIER_COLORS;
+            bowlStrokeColor = 0xFFFFFFFF;
+            aisleStrokeColor = 0xFFFFFFFF;
+            innerTrackFillColor = 0xFFF8FAFC;
+            innerTrackStrokeColor = 0xFFCBD5E1;
+            turfStripeLightColor = 0xFF4ADE80;
+            turfStripeDarkColor = 0xFF22C55E;
+            pitchLineColor = 0xFFFFFFFF;
+            seatFreeFillColor = 0xFF2563EB;
+            seatFreeStrokeColor = 0xFF1D4ED8;
+            seatSelectedFillColor = 0xFF10B981;
+            seatSelectedStrokeColor = 0xFF047857;
+            seatSelectedTextColor = Color.WHITE;
+            seatBookedFillColor = 0xFFCBD5E1;
+            seatBookedStrokeColor = 0xFF94A3B8;
+            seatLockedFillColor = 0xFFF1F5F9;
+            seatLockedStrokeColor = 0xFF94A3B8;
+            seatLockedTextColor = 0xFF64748B;
+            towerStrokeColor = 0xFFFFFFFF;
+        }
+
+        int towerGradientStart = 0xFF334155;
+        int towerGradientEnd = isNight ? 0xFF1E293B : 0xFF0F172A;
         for (int i = 0; i < 4; i++) {
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
             p.setStyle(Paint.Style.FILL);
@@ -227,30 +317,21 @@ public class StadiumMapView extends View {
                     TOWER_X[i] - 6f,
                     TOWER_Y[i] - 6f,
                     26f,
-                    0xFF334155,
-                    0xFF0F172A,
+                    towerGradientStart,
+                    towerGradientEnd,
                     Shader.TileMode.CLAMP
             ));
             towerPaints[i] = p;
+        }
+
+        textPaint.setTextSize(11f);
+        for (int i = 0; i < STATIC_BADGE_LABELS.length; i++) {
+            badgeWidths[i] = textPaint.measureText(STATIC_BADGE_LABELS[i]) + 20f;
         }
     }
 
     public void submitState(@Nullable MapUiState state) {
         this.uiState = state;
-        java.util.Arrays.fill(freeCounts, 0);
-        if (state != null) {
-            for (MapPosition position : state.getPositions()) {
-                if (position.getBaseStatus() == PositionStatus.FREE
-                        && !state.getSelectedIds().contains(position.getId())) {
-                    freeCounts[position.getZone().getStandIndex()]++;
-                }
-            }
-        }
-        textPaint.setTextSize(11f);
-        for (int i = 0; i < ZONES.length; i++) {
-            badgeLabels[i] = ZONES[i].getLabel() + " · " + freeCounts[i] + " trống";
-            badgeWidths[i] = textPaint.measureText(badgeLabels[i]) + 16f;
-        }
         invalidate();
     }
 
@@ -286,9 +367,9 @@ public class StadiumMapView extends View {
     }
 
     private void drawBowl(Canvas canvas) {
-        strokePaint.setColor(Color.WHITE);
+        strokePaint.setColor(bowlStrokeColor);
         strokePaint.setStrokeWidth(1.6f);
-        for (int i = 0; i < TIER_COLORS.length; i++) {
+        for (int i = 0; i < tierColors.length; i++) {
             float inset = i * 24f;
             float rad = Math.max(28f, 100f - i * 14f);
             tempRect.set(
@@ -297,21 +378,21 @@ public class StadiumMapView extends View {
                     38f + inset + (524f - inset * 2f),
                     40f + inset + (440f - inset * 2f)
             );
-            fillPaint.setColor(TIER_COLORS[i]);
+            fillPaint.setColor(tierColors[i]);
             canvas.drawRoundRect(tempRect, rad, rad, fillPaint);
             canvas.drawRoundRect(tempRect, rad, rad, strokePaint);
         }
 
         tempRect.set(168f, 164f, 168f + 264f, 164f + 192f);
-        fillPaint.setColor(0xFFF8FAFC);
+        fillPaint.setColor(innerTrackFillColor);
         canvas.drawRoundRect(tempRect, 26f, 26f, fillPaint);
-        strokePaint.setColor(0xFFCBD5E1);
+        strokePaint.setColor(innerTrackStrokeColor);
         strokePaint.setStrokeWidth(1.5f);
         canvas.drawRoundRect(tempRect, 26f, 26f, strokePaint);
     }
 
     private void drawAisles(Canvas canvas) {
-        strokePaint.setColor(Color.WHITE);
+        strokePaint.setColor(aisleStrokeColor);
         strokePaint.setStrokeWidth(12f);
         for (int k = 0; k < 4; k++) {
             double angle = Math.toRadians(-135.0 + k * 90.0);
@@ -330,39 +411,34 @@ public class StadiumMapView extends View {
     }
 
     private void drawTowers(Canvas canvas) {
-        strokePaint.setColor(Color.WHITE);
+        strokePaint.setColor(towerStrokeColor);
         strokePaint.setStrokeWidth(2f);
-        textPaint.setColor(Color.WHITE);
-        textPaint.setTextSize(17f);
 
         for (int i = 0; i < 4; i++) {
             float tx = TOWER_X[i];
             float ty = TOWER_Y[i];
             canvas.drawCircle(tx, ty, 25f, towerPaints[i]);
             canvas.drawCircle(tx, ty, 25f, strokePaint);
-            canvas.drawText(TOWER_LABELS[i], tx, ty + 6f, textPaint);
         }
     }
 
     private void drawPitch(Canvas canvas) {
         float stripeHeight = 140f / 6f;
         for (int i = 0; i < 6; i++) {
-            fillPaint.setColor(i % 2 == 0 ? 0xFF4ADE80 : 0xFF22C55E);
+            fillPaint.setColor(i % 2 == 0 ? turfStripeLightColor : turfStripeDarkColor);
             float top = 190f + i * stripeHeight;
             canvas.drawRect(195f, top, 195f + 205f, top + stripeHeight + 0.5f, fillPaint);
         }
 
-        strokePaint.setColor(Color.WHITE);
+        strokePaint.setColor(pitchLineColor);
         strokePaint.setStrokeWidth(1.5f);
         canvas.drawRect(203f, 198f, 203f + 189f, 198f + 124f, strokePaint);
         canvas.drawLine(298f, 198f, 298f, 322f, strokePaint);
         canvas.drawCircle(298f, 260f, 25f, strokePaint);
+        fillPaint.setColor(pitchLineColor);
+        canvas.drawCircle(298f, 260f, 2.5f, fillPaint);
         canvas.drawRect(203f, 230f, 203f + 25f, 230f + 60f, strokePaint);
         canvas.drawRect(367f, 230f, 367f + 25f, 230f + 60f, strokePaint);
-
-        textPaint.setColor(Color.WHITE);
-        textPaint.setTextSize(11f);
-        canvas.drawText("Sân thi đấu", 298f, 286f, textPaint);
     }
 
     private void drawPositions(Canvas canvas) {
@@ -379,20 +455,20 @@ public class StadiumMapView extends View {
             PositionStatus status = pos.getBaseStatus();
 
             if (isSelected) {
-                fillPaint.setColor(0xFF10B981);
-                strokePaint.setColor(0xFF047857);
+                fillPaint.setColor(seatSelectedFillColor);
+                strokePaint.setColor(seatSelectedStrokeColor);
                 strokePaint.setStrokeWidth(2f);
             } else if (status == PositionStatus.BOOKED) {
-                fillPaint.setColor(0xFFCBD5E1);
-                strokePaint.setColor(0xFF94A3B8);
+                fillPaint.setColor(seatBookedFillColor);
+                strokePaint.setColor(seatBookedStrokeColor);
                 strokePaint.setStrokeWidth(1.4f);
             } else if (status == PositionStatus.LOCKED) {
-                fillPaint.setColor(0xFFF1F5F9);
-                strokePaint.setColor(0xFF94A3B8);
+                fillPaint.setColor(seatLockedFillColor);
+                strokePaint.setColor(seatLockedStrokeColor);
                 strokePaint.setStrokeWidth(1.4f);
             } else {
-                fillPaint.setColor(0xFF2563EB);
-                strokePaint.setColor(0xFF1D4ED8);
+                fillPaint.setColor(seatFreeFillColor);
+                strokePaint.setColor(seatFreeStrokeColor);
                 strokePaint.setStrokeWidth(1.4f);
             }
 
@@ -404,12 +480,12 @@ public class StadiumMapView extends View {
             canvas.drawRoundRect(tempRect, 3f, 3f, strokePaint);
 
             if (isSelected) {
-                textPaint.setColor(Color.WHITE);
+                textPaint.setColor(seatSelectedTextColor);
                 textPaint.setTextSize(10f);
                 textPaint.setAlpha(matches ? 255 : 40);
                 canvas.drawText("✓", pos.getX() + 7.5f, pos.getY() + 10f, textPaint);
             } else if (status == PositionStatus.LOCKED) {
-                textPaint.setColor(0xFF64748B);
+                textPaint.setColor(seatLockedTextColor);
                 textPaint.setTextSize(10f);
                 textPaint.setAlpha(matches ? 255 : 40);
                 canvas.drawText("×", pos.getX() + 7.5f, pos.getY() + 10f, textPaint);
@@ -418,7 +494,7 @@ public class StadiumMapView extends View {
             strokePaint.setAlpha(255);
             textPaint.setAlpha(255);
             if (pos.getId().equals(highlightedId)) {
-                strokePaint.setColor(0xFFEA580C);
+                strokePaint.setColor(HIGHLIGHT_RING_COLOR);
                 strokePaint.setStrokeWidth(3f);
                 tempRect.inset(-3f, -3f);
                 canvas.drawRoundRect(tempRect, 5f, 5f, strokePaint);
@@ -428,16 +504,16 @@ public class StadiumMapView extends View {
 
     private void drawZoneBadges(Canvas canvas) {
         textPaint.setTextSize(11f);
-        if (uiState == null) return;
         for (int i = 0; i < ZONES.length; i++) {
             StadiumZone zone = ZONES[i];
-            String label = badgeLabels[i];
-            float pillWidth = badgeWidths[i];
+            int standIndex = zone.getStandIndex();
+            String label = STATIC_BADGE_LABELS[standIndex];
+            float pillWidth = badgeWidths[standIndex];
 
             canvas.save();
-            canvas.translate(BADGE_X[i], BADGE_Y[i]);
-            if (BADGE_ROT[i] != 0f) {
-                canvas.rotate(BADGE_ROT[i]);
+            canvas.translate(BADGE_X[standIndex], BADGE_Y[standIndex]);
+            if (BADGE_ROT[standIndex] != 0f) {
+                canvas.rotate(BADGE_ROT[standIndex]);
             }
             fillPaint.setColor(zone.getColorInt());
             tempRect.set(-pillWidth / 2f, -10f, pillWidth / 2f, 10f);
