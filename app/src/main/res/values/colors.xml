@@ -2,15 +2,32 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="bg_canvas">#FFF4F6F9</color>
+
+    <color name="bg_canvas">#FFEEF2F6</color>
     <color name="surface">#FFFFFFFF</color>
     <color name="surface_alt">#FFF8FAFC</color>
+    <color name="surface_overlay">#F2FFFFFF</color>
+
     <color name="ink_primary">#FF0F172A</color>
+    <color name="ink_secondary">#FF334155</color>
     <color name="ink_muted">#FF64748B</color>
+
     <color name="line_subtle">#FFE2E8F0</color>
+    <color name="line_strong">#FFCBD5E1</color>
+
     <color name="accent_blue">#FF2563EB</color>
+    <color name="accent_blue_dark">#FF1D4ED8</color>
     <color name="accent_blue_soft">#FFEFF6FF</color>
+    <color name="accent_blue_ink">#FF1E40AF</color>
+
     <color name="accent_green">#FF10B981</color>
+    <color name="accent_green_dark">#FF047857</color>
+
     <color name="seat_booked">#FFCBD5E1</color>
+    <color name="seat_booked_stroke">#FF94A3B8</color>
     <color name="seat_locked">#FFF1F5F9</color>
+    <color name="seat_locked_stroke">#FF94A3B8</color>
+
+    <color name="warn_bg">#FFFEF3C7</color>
+    <color name="warn_ink">#FF92400E</color>
 </resources>

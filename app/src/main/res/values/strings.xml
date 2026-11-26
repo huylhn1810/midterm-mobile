@@ -1,19 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Khán Đài</string>
-    <string name="header_title">Khán Đài</string>
+    <string name="map_content_description">Sơ đồ sân vận động 200 vị trí</string>
+
+    <!-- Search and filters -->
+    <string name="search_positions">Tìm mã ghế (VD: VIP-01)</string>
+    <string name="clear_search">Xóa từ khóa</string>
+    <string name="chip_zone_vip">VIP</string>
+    <string name="chip_zone_standing">Standing</string>
+    <string name="chip_zone_std_a">Std A</string>
+    <string name="chip_zone_std_b">Std B</string>
+    <string name="chip_status_free">Trống</string>
+    <string name="chip_status_selected">Đang chọn</string>
+    <string name="chip_status_booked">Đã đặt</string>
+    <string name="chip_status_locked">Khóa</string>
+    <string name="filter_active_count">%1$d/200 phù hợp</string>
+    <string name="clear_filters">Xóa lọc</string>
+    <string name="empty_filter_title">Không có vị trí phù hợp</string>
+    <string name="empty_filter_action">Xóa bộ lọc</string>
+
+    <!-- Map controls and legend -->
+    <string name="zoom_in">Phóng to</string>
+    <string name="zoom_out">Thu nhỏ</string>
+    <string name="reset_view">Về toàn sân</string>
+    <string name="legend_title">Chú thích sơ đồ</string>
     <string name="legend_free">Trống</string>
     <string name="legend_selected">Chọn ✓</string>
     <string name="legend_booked">Đã đặt</string>
     <string name="legend_locked">Khóa ×</string>
-    <string name="map_content_description">Sơ đồ sân vận động 200 vị trí</string>
+    <string name="legend_dialog_body">Trạng thái vị trí:\n• Trống (Xanh dương): có thể chạm để chọn\n• Chọn ✓ (Xanh lá): vị trí bạn đang chọn\n• Đã đặt (Xám): đã có người đặt, không thể chọn\n• Khóa × (Nhạt): đang tạm khóa, không thể chọn\n\nKhu vực &amp; giá vé:\n• Este · VIP: 500.000đ\n• Sur · Standing: 150.000đ\n• Oeste · Std A: 250.000đ\n• Norte · Std B: 250.000đ\n\nChế độ lọc:\nCác vị trí không khớp bộ lọc sẽ được làm mờ và không nhận thao tác chạm. Các vị trí đã chọn vẫn được giữ nguyên trong danh sách.</string>
+    <string name="legend_dialog_close">Đóng</string>
+
+    <!-- Selection bottom sheet -->
+    <string name="sheet_empty_title">Chưa chọn vị trí</string>
+    <string name="sheet_empty_subtitle">Chạm ghế trống để chọn</string>
+    <string name="sheet_selected_title">%1$d vị trí đã chọn</string>
+    <string name="sheet_outside_filter_count">%1$d ngoài lọc</string>
+    <string name="sheet_list_heading">Danh sách lựa chọn</string>
+    <string name="sheet_clear_all">Bỏ hết</string>
+    <string name="item_meta_format">Khu %1$s · %2$s</string>
+    <string name="outside_filter_short">Ngoài lọc</string>
+    <string name="locate_position">Định vị trên bản đồ</string>
+    <string name="remove_position">Bỏ chọn %1$s</string>
+    <string name="expand_selection">Mở danh sách lựa chọn</string>
+    <string name="collapse_selection">Thu gọn danh sách lựa chọn</string>
+    <string name="toast_seat_booked">%1$s đã được đặt</string>
+    <string name="toast_seat_locked">%1$s đang bị khóa</string>
+
+    <!-- Legacy keys kept temporarily until ui-shell merges -->
+    <string name="header_title">Khán Đài</string>
     <string name="sheet_placeholder_empty">Chưa chọn vị trí · Chế độ xem toàn sân</string>
-    <string name="zoom_in">Phóng to</string>
-    <string name="zoom_out">Thu nhỏ</string>
-    <string name="reset_view">Đặt lại góc nhìn</string>
-    <string name="search_positions">Tìm mã vị trí (VD: VIP-01)</string>
     <string name="filter_zone">Lọc theo khu</string>
     <string name="filter_status">Lọc theo trạng thái</string>
-    <string name="clear_filters">Xóa lọc</string>
     <string name="all_zones">Tất cả khu</string>
     <string name="all_statuses">Mọi trạng thái</string>
     <string name="filter_selected">Đang chọn</string>
@@ -27,9 +65,5 @@
     <string name="selection_empty">Chưa chọn vị trí. Chạm vị trí trống trên bản đồ để thêm vào danh sách.</string>
     <string name="selection_item">%1$s · %2$s\nTrống · Đang chọn ✓ · %3$s</string>
     <string name="outside_filter">Ngoài bộ lọc hiện tại</string>
-    <string name="locate_position">Định vị trên bản đồ</string>
     <string name="remove_selection">Xóa</string>
-    <string name="remove_position">Bỏ chọn %1$s</string>
-    <string name="expand_selection">Mở danh sách lựa chọn</string>
-    <string name="collapse_selection">Thu gọn danh sách lựa chọn</string>
 </resources>
