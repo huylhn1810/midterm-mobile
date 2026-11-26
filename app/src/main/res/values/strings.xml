@@ -34,6 +34,7 @@
     <!-- Selection bottom sheet -->
     <string name="sheet_empty_title">Chưa chọn vị trí</string>
     <string name="sheet_empty_subtitle">Chạm ghế trống để chọn</string>
+    <string name="sheet_empty_list_hint">Chưa có vị trí nào trong danh sách chọn.</string>
     <string name="sheet_selected_title">%1$d vị trí đã chọn</string>
     <string name="sheet_outside_filter_count">%1$d ngoài lọc</string>
     <string name="sheet_list_heading">Danh sách lựa chọn</string>

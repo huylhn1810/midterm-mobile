@@ -5,8 +5,10 @@ import android.content.res.Configuration;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
@@ -115,6 +117,7 @@ public class MainActivity extends AppCompatActivity {
     private void applySystemBarsAppearance() {
         boolean isNight = (getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        getWindow().setNavigationBarContrastEnforced(false);
         WindowInsetsControllerCompat controller =
                 WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         controller.setAppearanceLightStatusBars(!isNight);
@@ -122,8 +125,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupInsets() {
-        View root = findViewById(R.id.main);
-        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+        View windowRoot = findViewById(R.id.window_root);
+        ViewCompat.setOnApplyWindowInsetsListener(windowRoot, (v, insets) -> {
             Insets bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
@@ -350,28 +353,10 @@ public class MainActivity extends AppCompatActivity {
         }
 
         View root = findViewById(R.id.main);
-        root.addOnLayoutChangeListener((v, left, top, right, bottom, ol, ot, or, ob) -> {
-            int available = root.getHeight() - root.getPaddingTop() - root.getPaddingBottom();
-            if (available <= 0) {
-                return;
-            }
-            int peek = getResources().getDimensionPixelSize(R.dimen.sheet_peek_height);
-            boolean isLandscape = getResources().getConfiguration().orientation
-                    == Configuration.ORIENTATION_LANDSCAPE;
-            int maxHeight;
-            if (isLandscape) {
-                int topClearance = zoomControlsPill.getBottom() > 0
-                        ? zoomControlsPill.getBottom() + dp(8)
-                        : dp(72);
-                maxHeight = Math.max(peek,
-                        Math.min(Math.round(available * 0.84f), available - topClearance));
-            } else {
-                maxHeight = Math.max(peek, Math.round(available * 0.46f));
-            }
-            if (sheetBehavior.getMaxHeight() != maxHeight) {
-                sheetBehavior.setMaxHeight(maxHeight);
-            }
-        });
+        root.addOnLayoutChangeListener((v, left, top, right, bottom, ol, ot, or, ob) ->
+                updateSheetPeekAndMaxHeight(root));
+        sheetHeader.addOnLayoutChangeListener((v, left, top, right, bottom, ol, ot, or, ob) ->
+                updateSheetPeekAndMaxHeight(root));
 
         sheetHeader.setOnClickListener(v -> sheetBehavior.setState(
                 sheetBehavior.getState() == BottomSheetBehavior.STATE_EXPANDED
@@ -394,6 +379,47 @@ public class MainActivity extends AppCompatActivity {
         });
 
         selectionSheet.post(() -> syncSheetHeaderSemantics(sheetBehavior.getState()));
+    }
+
+    private void updateSheetPeekAndMaxHeight(View root) {
+        int available = root.getHeight();
+        if (available <= 0) {
+            return;
+        }
+        int headerBottom = sheetHeader.getBottom();
+        int peek = headerBottom > 0
+                ? headerBottom
+                : getResources().getDimensionPixelSize(R.dimen.sheet_peek_height);
+        if (headerBottom > 0) {
+            if (sheetBehavior.getPeekHeight() != peek) {
+                sheetBehavior.setPeekHeight(peek);
+            }
+            View screenContent = findViewById(R.id.screen_content);
+            if (screenContent != null
+                    && screenContent.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams lp =
+                        (ViewGroup.MarginLayoutParams) screenContent.getLayoutParams();
+                if (lp.bottomMargin != peek) {
+                    lp.bottomMargin = peek;
+                    screenContent.requestLayout();
+                }
+            }
+        }
+        boolean isLandscape = getResources().getConfiguration().orientation
+                == Configuration.ORIENTATION_LANDSCAPE;
+        int maxHeight;
+        if (isLandscape) {
+            int topClearance = zoomControlsPill.getBottom() > 0
+                    ? zoomControlsPill.getBottom() + dp(8)
+                    : dp(72);
+            maxHeight = Math.max(peek,
+                    Math.min(Math.round(available * 0.84f), available - topClearance));
+        } else {
+            maxHeight = Math.max(peek, Math.round(available * 0.46f));
+        }
+        if (sheetBehavior.getMaxHeight() != maxHeight) {
+            sheetBehavior.setMaxHeight(maxHeight);
+        }
     }
 
     private void syncSheetHeaderSemantics(int sheetState) {
@@ -444,6 +470,16 @@ public class MainActivity extends AppCompatActivity {
         syncSheetHeaderSemantics(sheetBehavior.getState());
 
         selectionList.removeAllViews();
+        if (count == 0) {
+            TextView emptyHint = new TextView(this);
+            emptyHint.setText(R.string.sheet_empty_list_hint);
+            emptyHint.setMinHeight(dp(64));
+            emptyHint.setGravity(Gravity.CENTER_VERTICAL);
+            emptyHint.setTextSize(13f);
+            emptyHint.setTextColor(ContextCompat.getColor(this, R.color.ink_muted));
+            selectionList.addView(emptyHint);
+            return;
+        }
         for (MapPosition position : selectedPositions) {
             View itemView = inflater.inflate(R.layout.item_selected_seat, selectionList, false);
             View rowRoot = itemView.findViewById(R.id.item_row_root);
