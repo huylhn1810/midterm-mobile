@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="edge_inset">14dp</dimen>
+    <dimen name="card_radius">16dp</dimen>
+    <dimen name="sheet_radius">22dp</dimen>
+    <dimen name="search_height">44dp</dimen>
+    <dimen name="chip_gap">8dp</dimen>
+    <dimen name="control_btn_size">48dp</dimen>
+    <dimen name="sheet_peek_height">82dp</dimen>
+    <dimen name="land_side_width">304dp</dimen>
+    <dimen name="summary_title_size">16sp</dimen>
+    <dimen name="summary_price_size">18sp</dimen>
+</resources>

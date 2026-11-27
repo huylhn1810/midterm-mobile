@@ -1,233 +1,532 @@
 package com.example.midterm_mobile;
 
+import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.os.Bundle;
-import android.widget.TextView;
-import android.widget.LinearLayout;
-import android.widget.Button;
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
-import com.example.midterm_mobile.model.MapPosition;
-import com.example.midterm_mobile.state.MapUiState;
-import java.text.NumberFormat;
-import java.util.Locale;
-import android.widget.EditText;
-import android.widget.Spinner;
-import android.widget.ArrayAdapter;
-import android.widget.AdapterView;
-import android.view.View;
-import android.text.TextWatcher;
 import android.text.Editable;
-import com.example.midterm_mobile.state.MapFilter;
-import com.example.midterm_mobile.model.StadiumZone;
+import android.text.TextWatcher;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.midterm_mobile.model.MapPosition;
+import com.example.midterm_mobile.model.PositionStatus;
+import com.example.midterm_mobile.model.StadiumZone;
+import com.example.midterm_mobile.state.MapFilter;
+import com.example.midterm_mobile.state.MapUiState;
 import com.example.midterm_mobile.state.StadiumMapViewModel;
 import com.example.midterm_mobile.view.StadiumMapView;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 
 public class MainActivity extends AppCompatActivity {
 
+    private static final StadiumZone[] ZONE_OPTIONS = {
+            StadiumZone.ESTE,
+            StadiumZone.SUR,
+            StadiumZone.OESTE,
+            StadiumZone.NORTE
+    };
+
+    private static final String[] STATUS_OPTIONS = {
+            "FREE",
+            MapFilter.SELECTED,
+            "BOOKED",
+            "LOCKED"
+    };
+
     private StadiumMapViewModel viewModel;
     private StadiumMapView stadiumMapView;
-    private TextView tvSheetSummary;
+    private View zoomControlsPill;
+
+    private EditText searchPositions;
+    private ImageButton btnClearQuery;
+    private final Chip[] zoneChips = new Chip[ZONE_OPTIONS.length];
+    private final Chip[] statusChips = new Chip[STATUS_OPTIONS.length];
+    private View activeFilterBar;
+    private TextView tvFilterCount;
+    private View cardEmptyFilter;
+    private boolean updatingFilterControls;
+
     private BottomSheetBehavior<View> sheetBehavior;
     private View selectionSheet;
+    private View sheetHeader;
+    private TextView tvSheetTitle;
+    private TextView tvSheetSubtitle;
+    private TextView tvSheetTotal;
+    private ImageView ivSheetChevron;
+    private View sheetListHeader;
     private LinearLayout selectionList;
-    private final NumberFormat currency = NumberFormat.getCurrencyInstance(new Locale("vi", "VN"));
+    private LayoutInflater inflater;
 
-    private void setupSheet() {
-        selectionSheet = findViewById(R.id.selection_sheet);
-        selectionList = findViewById(R.id.selection_list);
-        sheetBehavior = BottomSheetBehavior.from(selectionSheet);
-        sheetBehavior.setSaveFlags(BottomSheetBehavior.SAVE_ALL);
-        sheetBehavior.setFitToContents(true);
-        sheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
-        View root = findViewById(R.id.main);
-        root.addOnLayoutChangeListener((v, left, top, right, bottom, ol, ot, or, ob) -> {
-            int available = root.getHeight() - root.getPaddingTop() - root.getPaddingBottom();
-            int height = Math.max(dp(64), (int) (available * 0.42f));
-            if (selectionSheet.getLayoutParams().height != height) {
-                selectionSheet.getLayoutParams().height = height;
-                selectionSheet.requestLayout();
-            }
-        });
-        tvSheetSummary.setOnClickListener(v -> sheetBehavior.setState(
-                sheetBehavior.getState() == BottomSheetBehavior.STATE_EXPANDED
-                        ? BottomSheetBehavior.STATE_COLLAPSED : BottomSheetBehavior.STATE_EXPANDED));
-        sheetBehavior.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
-            @Override public void onStateChanged(View sheet, int state) {
-                tvSheetSummary.setContentDescription(tvSheetSummary.getText() + ", " + getString(
-                        state == BottomSheetBehavior.STATE_EXPANDED ? R.string.collapse_selection : R.string.expand_selection));
-            }
-            @Override public void onSlide(View sheet, float offset) { }
-        });
-    }
-
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
-    }
-
-    private void renderSelection(MapUiState state) {
-        int count = state.getSelectedIds().size();
-        tvSheetSummary.setText(getString(R.string.selection_summary, count,
-                currency.format(state.getSelectedTotalPrice())));
-        tvSheetSummary.setContentDescription(tvSheetSummary.getText() + ", " + getString(
-                sheetBehavior.getState() == BottomSheetBehavior.STATE_EXPANDED
-                        ? R.string.collapse_selection : R.string.expand_selection));
-        selectionList.removeAllViews();
-        if (count == 0) {
-            TextView empty = new TextView(this);
-            empty.setText(R.string.selection_empty);
-            empty.setPadding(0, dp(12), 0, dp(12));
-            selectionList.addView(empty);
-            return;
-        }
-        for (MapPosition position : state.getPositions()) {
-            if (!state.getSelectedIds().contains(position.getId())) continue;
-            LinearLayout row = new LinearLayout(this);
-            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            Button locate = new Button(this);
-            locate.setAllCaps(false);
-            locate.setGravity(android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
-            locate.setText(getString(R.string.selection_item, position.getId(), position.getZone().getLabel(),
-                    currency.format(position.getPrice())) + (state.matches(position) ? "" : "\n" + getString(R.string.outside_filter)));
-            locate.setContentDescription(locate.getText() + ", " + getString(R.string.locate_position));
-            locate.setOnClickListener(v -> {
-                int[] mapLocation = new int[2], sheetLocation = new int[2];
-                stadiumMapView.getLocationInWindow(mapLocation);
-                selectionSheet.getLocationInWindow(sheetLocation);
-                stadiumMapView.locatePosition(position, sheetLocation[1] - mapLocation[1]);
-            });
-            row.addView(locate, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-            Button remove = new Button(this);
-            remove.setText(R.string.remove_selection);
-            remove.setContentDescription(getString(R.string.remove_position, position.getId()));
-            remove.setOnClickListener(v -> viewModel.removeSelection(position.getId()));
-            row.addView(remove, new LinearLayout.LayoutParams(dp(72), LinearLayout.LayoutParams.WRAP_CONTENT));
-            selectionList.addView(row);
-        }
-    }
-
-    private EditText search;
-    private Spinner zoneFilter, statusFilter;
-    private String[] zoneLabels, statusLabels;
-    private static final String[] STATUS_KEYS = {null, "FREE", "BOOKED", "LOCKED", MapFilter.SELECTED};
-
-    private void setupFilters() {
-        search = findViewById(R.id.search_positions);
-        zoneFilter = findViewById(R.id.filter_zone);
-        statusFilter = findViewById(R.id.filter_status);
-        // ViewModel owns filter values, including after rotation.
-        search.setSaveEnabled(false);
-        zoneFilter.setSaveEnabled(false);
-        statusFilter.setSaveEnabled(false);
-        StadiumZone[] zones = StadiumZone.values();
-        zoneLabels = new String[zones.length + 1];
-        zoneLabels[0] = getString(R.string.all_zones);
-        for (int i = 0; i < zones.length; i++) zoneLabels[i + 1] = zones[i].getLabel();
-        statusLabels = new String[]{getString(R.string.all_statuses), getString(R.string.legend_free),
-                getString(R.string.legend_booked), getString(R.string.legend_locked), getString(R.string.filter_selected)};
-        setOptions(zoneFilter, zoneLabels);
-        setOptions(statusFilter, statusLabels);
-        MapFilter initial = viewModel.getUiState().getValue().getFilter();
-        search.setText(initial.getQuery());
-        zoneFilter.setSelection(initial.getZone() == null ? 0 : initial.getZone().ordinal() + 1);
-        int statusIndex = 0;
-        for (int i = 1; i < STATUS_KEYS.length; i++) {
-            if (STATUS_KEYS[i].equals(initial.getStatusFilter())) statusIndex = i;
-        }
-        statusFilter.setSelection(statusIndex);
-        AdapterView.OnItemSelectedListener listener = new AdapterView.OnItemSelectedListener() {
-            @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                publishFilter();
-            }
-            @Override public void onNothingSelected(AdapterView<?> parent) { }
-        };
-        zoneFilter.setOnItemSelectedListener(listener);
-        statusFilter.setOnItemSelectedListener(listener);
-        search.setOnEditorActionListener((v, action, event) -> {
-            if (action != android.view.inputmethod.EditorInfo.IME_ACTION_DONE) return false;
-            ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE))
-                    .hideSoftInputFromWindow(search.getWindowToken(), 0);
-            search.clearFocus();
-            return true;
-        });
-        search.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { publishFilter(); }
-            @Override public void afterTextChanged(Editable s) { }
-        });
-        findViewById(R.id.clear_filters).setOnClickListener(v -> {
-            zoneFilter.setSelection(0);
-            statusFilter.setSelection(0);
-            search.setText("");
-            publishFilter();
-        });
-    }
-
-    private void setOptions(Spinner spinner, String[] labels) {
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, labels);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinner.setAdapter(adapter);
-    }
-
-    private void publishFilter() {
-        int zone = zoneFilter.getSelectedItemPosition();
-        viewModel.updateFilter(new MapFilter(search.getText().toString(),
-                zone <= 0 ? null : StadiumZone.values()[zone - 1],
-                STATUS_KEYS[Math.max(0, statusFilter.getSelectedItemPosition())]));
-    }
+    private final NumberFormat currency =
+            NumberFormat.getCurrencyInstance(Locale.forLanguageTag("vi-VN"));
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            Insets keyboard = insets.getInsets(WindowInsetsCompat.Type.ime());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right,
-                    Math.max(systemBars.bottom, keyboard.bottom));
-            return insets;
-        });
+        inflater = LayoutInflater.from(this);
+
+        applySystemBarsAppearance();
+        setupInsets();
 
         stadiumMapView = findViewById(R.id.stadium_map_view);
-        tvSheetSummary = findViewById(R.id.tv_sheet_summary);
-
+        zoomControlsPill = findViewById(R.id.zoom_controls_pill);
         viewModel = new ViewModelProvider(this).get(StadiumMapViewModel.class);
+
         setupFilters();
-        setupSheet();
+        setupMapAndControls();
+        setupSheet(savedInstanceState);
+
+        viewModel.getUiState().observe(this, state -> {
+            stadiumMapView.submitState(state);
+            renderFilterState(state);
+            renderSelection(state);
+        });
+    }
+
+    private void applySystemBarsAppearance() {
+        boolean isNight = (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        getWindow().setNavigationBarContrastEnforced(false);
+        WindowInsetsControllerCompat controller =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        controller.setAppearanceLightStatusBars(!isNight);
+        controller.setAppearanceLightNavigationBars(!isNight);
+    }
+
+    private void setupInsets() {
+        View windowRoot = findViewById(R.id.window_root);
+        ViewCompat.setOnApplyWindowInsetsListener(windowRoot, (v, insets) -> {
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+            v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
+            return insets;
+        });
+    }
+
+    private void setupFilters() {
+        searchPositions = findViewById(R.id.search_positions);
+        btnClearQuery = findViewById(R.id.btn_clear_query);
+        activeFilterBar = findViewById(R.id.active_filter_bar);
+        tvFilterCount = findViewById(R.id.tv_filter_count);
+        cardEmptyFilter = findViewById(R.id.card_empty_filter);
+
+        zoneChips[0] = findViewById(R.id.chip_vip);
+        zoneChips[1] = findViewById(R.id.chip_standing);
+        zoneChips[2] = findViewById(R.id.chip_std_a);
+        zoneChips[3] = findViewById(R.id.chip_std_b);
+
+        statusChips[0] = findViewById(R.id.chip_free);
+        statusChips[1] = findViewById(R.id.chip_selected);
+        statusChips[2] = findViewById(R.id.chip_booked);
+        statusChips[3] = findViewById(R.id.chip_locked);
+
+        // StadiumMapViewModel owns filter state across configuration changes.
+        searchPositions.setSaveEnabled(false);
+        for (Chip chip : zoneChips) {
+            chip.setSaveEnabled(false);
+        }
+        for (Chip chip : statusChips) {
+            chip.setSaveEnabled(false);
+        }
+
+        for (Chip chip : zoneChips) {
+            chip.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                if (updatingFilterControls) {
+                    return;
+                }
+                if (isChecked) {
+                    updatingFilterControls = true;
+                    try {
+                        for (Chip peer : zoneChips) {
+                            if (peer != buttonView) {
+                                peer.setChecked(false);
+                            }
+                        }
+                    } finally {
+                        updatingFilterControls = false;
+                    }
+                }
+                publishFilter();
+            });
+        }
+
+        for (Chip chip : statusChips) {
+            chip.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                if (updatingFilterControls) {
+                    return;
+                }
+                if (isChecked) {
+                    updatingFilterControls = true;
+                    try {
+                        for (Chip peer : statusChips) {
+                            if (peer != buttonView) {
+                                peer.setChecked(false);
+                            }
+                        }
+                    } finally {
+                        updatingFilterControls = false;
+                    }
+                }
+                publishFilter();
+            });
+        }
+
+        searchPositions.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId != EditorInfo.IME_ACTION_DONE) {
+                return false;
+            }
+            InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (imm != null) {
+                imm.hideSoftInputFromWindow(searchPositions.getWindowToken(), 0);
+            }
+            searchPositions.clearFocus();
+            return true;
+        });
+
+        searchPositions.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                btnClearQuery.setVisibility(s.length() > 0 ? View.VISIBLE : View.GONE);
+                if (!updatingFilterControls) {
+                    publishFilter();
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) { }
+        });
+
+        btnClearQuery.setOnClickListener(v -> {
+            searchPositions.setText("");
+            searchPositions.requestFocus();
+        });
+
+        findViewById(R.id.btn_clear_filters).setOnClickListener(v -> clearAllFilters());
+        findViewById(R.id.btn_empty_clear_filters).setOnClickListener(v -> clearAllFilters());
+    }
+
+    private void clearAllFilters() {
+        updatingFilterControls = true;
+        try {
+            searchPositions.setText("");
+            btnClearQuery.setVisibility(View.GONE);
+            for (Chip chip : zoneChips) {
+                chip.setChecked(false);
+            }
+            for (Chip chip : statusChips) {
+                chip.setChecked(false);
+            }
+        } finally {
+            updatingFilterControls = false;
+        }
+        viewModel.updateFilter(MapFilter.EMPTY);
+    }
+
+    private void publishFilter() {
+        StadiumZone selectedZone = null;
+        for (int i = 0; i < zoneChips.length; i++) {
+            if (zoneChips[i].isChecked()) {
+                selectedZone = ZONE_OPTIONS[i];
+                break;
+            }
+        }
+        String selectedStatus = null;
+        for (int i = 0; i < statusChips.length; i++) {
+            if (statusChips[i].isChecked()) {
+                selectedStatus = STATUS_OPTIONS[i];
+                break;
+            }
+        }
+        viewModel.updateFilter(new MapFilter(
+                searchPositions.getText().toString(),
+                selectedZone,
+                selectedStatus));
+    }
+
+    private void renderFilterState(MapUiState state) {
+        MapFilter filter = state.getFilter();
+        updatingFilterControls = true;
+        try {
+            String currentText = searchPositions.getText().toString();
+            if (!currentText.trim().equals(filter.getQuery())) {
+                searchPositions.setText(filter.getQuery());
+                searchPositions.setSelection(filter.getQuery().length());
+            }
+            btnClearQuery.setVisibility(
+                    searchPositions.getText().length() > 0 ? View.VISIBLE : View.GONE);
+            for (int i = 0; i < zoneChips.length; i++) {
+                zoneChips[i].setChecked(ZONE_OPTIONS[i] == filter.getZone());
+            }
+            for (int i = 0; i < statusChips.length; i++) {
+                statusChips[i].setChecked(Objects.equals(STATUS_OPTIONS[i], filter.getStatusFilter()));
+            }
+        } finally {
+            updatingFilterControls = false;
+        }
+
+        if (filter.isEmpty()) {
+            activeFilterBar.setVisibility(View.GONE);
+        } else {
+            activeFilterBar.setVisibility(View.VISIBLE);
+            tvFilterCount.setText(getString(R.string.filter_active_count, state.getMatchCount()));
+        }
+        cardEmptyFilter.setVisibility(state.getMatchCount() == 0 ? View.VISIBLE : View.GONE);
+    }
+
+    private void setupMapAndControls() {
         stadiumMapView.setOnPositionClickListener(position -> {
-            if (position.getBaseStatus() == com.example.midterm_mobile.model.PositionStatus.FREE) {
+            if (position.getBaseStatus() == PositionStatus.FREE) {
                 viewModel.toggleSelection(position.getId());
             } else {
-                android.widget.Toast.makeText(this, position.getId() + ": "
-                        + (position.getBaseStatus() == com.example.midterm_mobile.model.PositionStatus.BOOKED
-                        ? "Vị trí đã được đặt" : "Vị trí đang bị khóa"), android.widget.Toast.LENGTH_SHORT).show();
+                int msgRes = position.getBaseStatus() == PositionStatus.BOOKED
+                        ? R.string.toast_seat_booked
+                        : R.string.toast_seat_locked;
+                Toast.makeText(this, getString(msgRes, position.getId()), Toast.LENGTH_SHORT).show();
             }
         });
         findViewById(R.id.btn_zoom_in).setOnClickListener(v -> stadiumMapView.zoomBy(1.25f));
         findViewById(R.id.btn_zoom_out).setOnClickListener(v -> stadiumMapView.zoomBy(0.8f));
         findViewById(R.id.btn_reset_view).setOnClickListener(v -> stadiumMapView.resetView());
-        viewModel.getUiState().observe(this, state -> {
-            stadiumMapView.submitState(state);
-            MapFilter filter = state.getFilter();
-            int matches = state.getMatchCount();
-            int statusIndex = 0;
-            for (int i = 1; i < STATUS_KEYS.length; i++) {
-                if (STATUS_KEYS[i].equals(filter.getStatusFilter())) statusIndex = i;
+        findViewById(R.id.btn_legend_info).setOnClickListener(v -> showLegendDialog());
+        findViewById(R.id.legend_strip).setOnClickListener(v -> showLegendDialog());
+    }
+
+    private void showLegendDialog() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.legend_title)
+                .setMessage(R.string.legend_dialog_body)
+                .setPositiveButton(R.string.legend_dialog_close, null)
+                .show();
+    }
+
+    private void setupSheet(Bundle savedInstanceState) {
+        selectionSheet = findViewById(R.id.selection_sheet);
+        sheetHeader = findViewById(R.id.sheet_header);
+        tvSheetTitle = findViewById(R.id.tv_sheet_title);
+        tvSheetSubtitle = findViewById(R.id.tv_sheet_subtitle);
+        tvSheetTotal = findViewById(R.id.tv_sheet_total);
+        ivSheetChevron = findViewById(R.id.iv_sheet_chevron);
+        sheetListHeader = findViewById(R.id.sheet_list_header);
+        selectionList = findViewById(R.id.selection_list);
+
+        sheetBehavior = BottomSheetBehavior.from(selectionSheet);
+        sheetBehavior.setSaveFlags(BottomSheetBehavior.SAVE_ALL);
+        sheetBehavior.setFitToContents(true);
+        sheetBehavior.setHideable(false);
+        if (savedInstanceState == null) {
+            sheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
+        }
+
+        View root = findViewById(R.id.main);
+        root.addOnLayoutChangeListener((v, left, top, right, bottom, ol, ot, or, ob) ->
+                updateSheetPeekAndMaxHeight(root));
+        sheetHeader.addOnLayoutChangeListener((v, left, top, right, bottom, ol, ot, or, ob) ->
+                updateSheetPeekAndMaxHeight(root));
+
+        sheetHeader.setOnClickListener(v -> sheetBehavior.setState(
+                sheetBehavior.getState() == BottomSheetBehavior.STATE_EXPANDED
+                        ? BottomSheetBehavior.STATE_COLLAPSED
+                        : BottomSheetBehavior.STATE_EXPANDED));
+
+        findViewById(R.id.btn_clear_selection).setOnClickListener(v -> viewModel.clearSelection());
+
+        sheetBehavior.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
+            @Override
+            public void onStateChanged(@NonNull View bottomSheet, int newState) {
+                syncSheetHeaderSemantics(newState);
             }
-            String conditions = getString(R.string.filter_results, matches,
-                    zoneLabels[filter.getZone() == null ? 0 : filter.getZone().ordinal() + 1],
-                    statusLabels[statusIndex], filter.getQuery().isEmpty()
-                            ? getString(R.string.no_query) : "\"" + filter.getQuery() + "\"");
-            ((TextView) findViewById(R.id.filter_summary)).setText(conditions + "\n"
-                    + getString(matches == 0 ? R.string.no_matches : R.string.filter_selection_note));
-            renderSelection(state);
+
+            @Override
+            public void onSlide(@NonNull View bottomSheet, float slideOffset) {
+                float clamped = Math.max(0f, Math.min(1f, slideOffset));
+                ivSheetChevron.setRotation(180f * clamped);
+            }
         });
+
+        selectionSheet.post(() -> syncSheetHeaderSemantics(sheetBehavior.getState()));
+    }
+
+    private void updateSheetPeekAndMaxHeight(View root) {
+        int available = root.getHeight();
+        if (available <= 0) {
+            return;
+        }
+        int headerBottom = sheetHeader.getBottom();
+        int peek = headerBottom > 0
+                ? headerBottom
+                : getResources().getDimensionPixelSize(R.dimen.sheet_peek_height);
+        if (headerBottom > 0) {
+            if (sheetBehavior.getPeekHeight() != peek) {
+                sheetBehavior.setPeekHeight(peek);
+            }
+            View screenContent = findViewById(R.id.screen_content);
+            if (screenContent != null
+                    && screenContent.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams lp =
+                        (ViewGroup.MarginLayoutParams) screenContent.getLayoutParams();
+                if (lp.bottomMargin != peek) {
+                    lp.bottomMargin = peek;
+                    screenContent.requestLayout();
+                }
+            }
+        }
+        boolean isLandscape = getResources().getConfiguration().orientation
+                == Configuration.ORIENTATION_LANDSCAPE;
+        int maxHeight;
+        if (isLandscape) {
+            int topClearance = zoomControlsPill.getBottom() > 0
+                    ? zoomControlsPill.getBottom() + dp(8)
+                    : dp(72);
+            maxHeight = Math.max(peek,
+                    Math.min(Math.round(available * 0.84f), available - topClearance));
+        } else {
+            maxHeight = Math.max(peek, Math.round(available * 0.46f));
+        }
+        if (sheetBehavior.getMaxHeight() != maxHeight) {
+            sheetBehavior.setMaxHeight(maxHeight);
+        }
+    }
+
+    private void syncSheetHeaderSemantics(int sheetState) {
+        boolean expanded = sheetState == BottomSheetBehavior.STATE_EXPANDED;
+        ivSheetChevron.setRotation(expanded ? 180f : 0f);
+        String title = tvSheetTitle.getText().toString();
+        String total = tvSheetTotal.getVisibility() == View.VISIBLE
+                ? ", " + tvSheetTotal.getText()
+                : "";
+        sheetHeader.setContentDescription(title + total + ", " + getString(
+                expanded ? R.string.collapse_selection : R.string.expand_selection));
+    }
+
+    private void renderSelection(MapUiState state) {
+        List<MapPosition> selectedPositions = new ArrayList<>();
+        int outsideFilterCount = 0;
+        for (MapPosition position : state.getPositions()) {
+            if (state.getSelectedIds().contains(position.getId())) {
+                selectedPositions.add(position);
+                if (!state.matches(position)) {
+                    outsideFilterCount++;
+                }
+            }
+        }
+
+        int count = selectedPositions.size();
+        if (count == 0) {
+            tvSheetTitle.setText(R.string.sheet_empty_title);
+            tvSheetSubtitle.setText(R.string.sheet_empty_subtitle);
+            tvSheetSubtitle.setTextColor(ContextCompat.getColor(this, R.color.ink_secondary));
+            tvSheetSubtitle.setVisibility(View.VISIBLE);
+            tvSheetTotal.setVisibility(View.GONE);
+            sheetListHeader.setVisibility(View.GONE);
+        } else {
+            tvSheetTitle.setText(getString(R.string.sheet_selected_title, count));
+            if (outsideFilterCount > 0) {
+                tvSheetSubtitle.setText(
+                        getString(R.string.sheet_outside_filter_count, outsideFilterCount));
+                tvSheetSubtitle.setTextColor(ContextCompat.getColor(this, R.color.warn_ink));
+                tvSheetSubtitle.setVisibility(View.VISIBLE);
+            } else {
+                tvSheetSubtitle.setVisibility(View.GONE);
+            }
+            tvSheetTotal.setText(currency.format(state.getSelectedTotalPrice()));
+            tvSheetTotal.setVisibility(View.VISIBLE);
+            sheetListHeader.setVisibility(View.VISIBLE);
+        }
+        syncSheetHeaderSemantics(sheetBehavior.getState());
+
+        selectionList.removeAllViews();
+        if (count == 0) {
+            TextView emptyHint = new TextView(this);
+            emptyHint.setText(R.string.sheet_empty_list_hint);
+            emptyHint.setMinHeight(dp(64));
+            emptyHint.setGravity(Gravity.CENTER_VERTICAL);
+            emptyHint.setTextSize(13f);
+            emptyHint.setTextColor(ContextCompat.getColor(this, R.color.ink_muted));
+            selectionList.addView(emptyHint);
+            return;
+        }
+        for (MapPosition position : selectedPositions) {
+            View itemView = inflater.inflate(R.layout.item_selected_seat, selectionList, false);
+            View rowRoot = itemView.findViewById(R.id.item_row_root);
+            View tierPill = itemView.findViewById(R.id.view_tier_pill);
+            TextView tvId = itemView.findViewById(R.id.tv_item_id);
+            TextView tvMeta = itemView.findViewById(R.id.tv_item_meta);
+            TextView tvOutside = itemView.findViewById(R.id.tv_item_outside_filter);
+            ImageButton btnRemove = itemView.findViewById(R.id.btn_item_remove);
+
+            ViewCompat.setBackgroundTintList(
+                    tierPill, ColorStateList.valueOf(position.getZone().getColorInt()));
+            tvId.setText(position.getId());
+            String meta = getString(R.string.item_meta_format,
+                    position.getZone().getLabel(), currency.format(position.getPrice()));
+            tvMeta.setText(meta);
+            boolean outside = !state.matches(position);
+            tvOutside.setVisibility(outside ? View.VISIBLE : View.GONE);
+
+            rowRoot.setContentDescription(position.getId() + ", " + meta + ", "
+                    + getString(R.string.locate_position));
+            rowRoot.setOnClickListener(v -> locateSelectedPosition(position));
+
+            btnRemove.setContentDescription(getString(R.string.remove_position, position.getId()));
+            btnRemove.setOnClickListener(v -> viewModel.removeSelection(position.getId()));
+
+            selectionList.addView(itemView);
+        }
+    }
+
+    private void locateSelectedPosition(MapPosition position) {
+        int[] mapLocation = new int[2];
+        int[] sheetLocation = new int[2];
+        stadiumMapView.getLocationInWindow(mapLocation);
+        selectionSheet.getLocationInWindow(sheetLocation);
+
+        boolean isLandscape = getResources().getConfiguration().orientation
+                == Configuration.ORIENTATION_LANDSCAPE;
+        float visibleRight = isLandscape
+                ? Math.max(1f, sheetLocation[0] - mapLocation[0])
+                : stadiumMapView.getWidth();
+        float visibleBottom = isLandscape
+                ? stadiumMapView.getHeight()
+                : Math.max(1f, sheetLocation[1] - mapLocation[1]);
+        stadiumMapView.locatePosition(position, visibleRight, visibleBottom);
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 }
