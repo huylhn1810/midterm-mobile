@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Khán Đài</string>
+    <string name="header_subtitle">Sơ đồ 200 vị trí</string>
+    <string name="live_free_count">%1$d trống</string>
     <string name="map_content_description">Sơ đồ sân vận động 200 vị trí</string>
 
     <!-- Search and filters -->
@@ -23,23 +25,37 @@
     <string name="zoom_in">Phóng to</string>
     <string name="zoom_out">Thu nhỏ</string>
     <string name="reset_view">Về toàn sân</string>
+    <string name="zoom_percent_format">%1$d%%</string>
+    <string name="pitch_canvas_label">SÂN THI ĐẤU</string>
     <string name="legend_title">Chú thích sơ đồ</string>
     <string name="legend_free">Trống</string>
-    <string name="legend_selected">Chọn ✓</string>
+    <string name="legend_selected">Đang chọn</string>
     <string name="legend_booked">Đã đặt</string>
-    <string name="legend_locked">Khóa ×</string>
-    <string name="legend_dialog_body">Trạng thái vị trí:\n• Trống (Xanh dương): có thể chạm để chọn\n• Chọn ✓ (Xanh lá): vị trí bạn đang chọn\n• Đã đặt (Xám): đã có người đặt, không thể chọn\n• Khóa × (Nhạt): đang tạm khóa, không thể chọn\n\nKhu vực &amp; giá vé:\n• Este · VIP: 500.000đ\n• Sur · Standing: 150.000đ\n• Oeste · Std A: 250.000đ\n• Norte · Std B: 250.000đ\n\nChế độ lọc:\nCác vị trí không khớp bộ lọc sẽ được làm mờ và không nhận thao tác chạm. Các vị trí đã chọn vẫn được giữ nguyên trong danh sách.</string>
+    <string name="legend_locked">Khóa</string>
+    <string name="legend_section_states">Trạng thái ghế</string>
+    <string name="legend_section_zones">Khán đài &amp; giá vé</string>
+    <string name="legend_free_desc">Sẵn sàng — chạm để chọn</string>
+    <string name="legend_selected_desc">Đang nằm trong danh sách chọn</string>
+    <string name="legend_booked_desc">Đã có người đặt, không thể chọn</string>
+    <string name="legend_locked_desc">Đang tạm khóa, không khả dụng</string>
+    <string name="legend_zone_este">Este · VIP</string>
+    <string name="legend_zone_sur">Sur · Standing</string>
+    <string name="legend_zone_oeste">Oeste · Std A</string>
+    <string name="legend_zone_norte">Norte · Std B</string>
+    <string name="legend_filter_note">Khi lọc, vị trí không khớp sẽ mờ đi và không nhận chạm; danh sách ghế đã chọn vẫn được giữ nguyên.</string>
     <string name="legend_dialog_close">Đóng</string>
 
     <!-- Selection bottom sheet -->
     <string name="sheet_empty_title">Chưa chọn vị trí</string>
     <string name="sheet_empty_subtitle">Chạm ghế trống để chọn</string>
-    <string name="sheet_empty_list_hint">Chưa có vị trí nào trong danh sách chọn.</string>
+    <string name="sheet_empty_list_title">Chưa có vị trí nào được chọn</string>
+    <string name="sheet_empty_list_hint">Chạm vào ghế màu xanh dương trên sơ đồ để thêm vào danh sách.</string>
     <string name="sheet_selected_title">%1$d vị trí đã chọn</string>
-    <string name="sheet_outside_filter_count">%1$d ngoài lọc</string>
+    <string name="sheet_summary_more">%1$s +%2$d</string>
+    <string name="sheet_outside_filter_count" tools:ignore="PluralsCandidate">%1$d ngoài lọc</string>
     <string name="sheet_list_heading">Danh sách lựa chọn</string>
     <string name="sheet_clear_all">Bỏ hết</string>
-    <string name="item_meta_format">Khu %1$s · %2$s</string>
+    <string name="item_zone_price_format">Khu %1$s · %2$s</string>
     <string name="outside_filter_short">Ngoài lọc</string>
     <string name="locate_position">Định vị trên bản đồ</string>
     <string name="remove_position">Bỏ chọn %1$s</string>

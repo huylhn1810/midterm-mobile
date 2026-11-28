@@ -152,6 +152,31 @@ public class StadiumMapUnitTest {
     }
 
     @Test
+    public void viewport_resizePreservesZoomRatioWhenZoomedAndKeepsFitAtOverview() {
+        MapViewport viewport = new MapViewport();
+        viewport.resize(1080f, 1600f, StadiumMockData.WORLD_WIDTH, StadiumMockData.WORLD_HEIGHT);
+        assertEquals(viewport.minScale, viewport.scale, 1e-5f);
+        assertEquals(100, viewport.zoomPercent());
+
+        // Subsequent resize at 1.0x keeps scale fitted to minScale
+        viewport.resize(1080f, 1200f, StadiumMockData.WORLD_WIDTH, StadiumMockData.WORLD_HEIGHT);
+        assertEquals(viewport.minScale, viewport.scale, 1e-5f);
+        assertEquals(100, viewport.zoomPercent());
+
+        // Zoom to 2.5x centered, then resize (e.g., IME or filter bar change)
+        viewport.zoom(2.5f, 540f, 600f);
+        assertEquals(250, viewport.zoomPercent());
+        float worldCenterXBefore = viewport.worldX(540f);
+        float worldCenterYBefore = viewport.worldY(600f);
+
+        viewport.resize(1080f, 1000f, StadiumMockData.WORLD_WIDTH, StadiumMockData.WORLD_HEIGHT);
+        assertEquals(250, viewport.zoomPercent());
+        assertEquals(viewport.minScale * 2.5f, viewport.scale, 1e-4f);
+        assertEquals(worldCenterXBefore, viewport.worldX(540f), 1e-2f);
+        assertEquals(worldCenterYBefore, viewport.worldY(500f), 1e-2f);
+    }
+
+    @Test
     public void hitTesting_boundaryAccuracyAfterPanAndZoom() {
         List<MapPosition> positions = StadiumMockData.createPositions();
         MapPosition target = positions.get(0);
