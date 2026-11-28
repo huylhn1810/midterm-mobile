@@ -6,7 +6,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_canvas"
-    tools:context=".MainActivity">
+    tools:context=".MainActivity"
+    tools:ignore="Overdraw">
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:id="@+id/main"
@@ -79,6 +80,20 @@
                         android:textColorHint="@color/ink_muted"
                         android:textSize="14sp" />
 
+                    <TextView
+                        android:id="@+id/tv_live_summary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:background="@drawable/bg_price_pill"
+                        android:maxLines="1"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="3dp"
+                        android:textColor="@color/accent_blue_ink"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
                     <ImageButton
                         android:id="@+id/btn_clear_query"
                         android:layout_width="@dimen/control_btn_size"
@@ -114,6 +129,10 @@
                             android:text="@string/chip_zone_vip"
                             app:checkedIconVisible="true"
                             app:chipCornerRadius="999dp"
+                            app:chipIcon="@drawable/ic_dot"
+                            app:chipIconSize="18dp"
+                            app:chipIconTint="@color/zone_este"
+                            app:chipIconVisible="true"
                             app:chipMinHeight="34dp"
                             app:ensureMinTouchTargetSize="true" />
 
@@ -127,6 +146,10 @@
                             android:text="@string/chip_zone_standing"
                             app:checkedIconVisible="true"
                             app:chipCornerRadius="999dp"
+                            app:chipIcon="@drawable/ic_dot"
+                            app:chipIconSize="18dp"
+                            app:chipIconTint="@color/zone_sur"
+                            app:chipIconVisible="true"
                             app:chipMinHeight="34dp"
                             app:ensureMinTouchTargetSize="true" />
 
@@ -140,6 +163,10 @@
                             android:text="@string/chip_zone_std_a"
                             app:checkedIconVisible="true"
                             app:chipCornerRadius="999dp"
+                            app:chipIcon="@drawable/ic_dot"
+                            app:chipIconSize="18dp"
+                            app:chipIconTint="@color/zone_oeste"
+                            app:chipIconVisible="true"
                             app:chipMinHeight="34dp"
                             app:ensureMinTouchTargetSize="true" />
 
@@ -152,6 +179,10 @@
                             android:text="@string/chip_zone_std_b"
                             app:checkedIconVisible="true"
                             app:chipCornerRadius="999dp"
+                            app:chipIcon="@drawable/ic_dot"
+                            app:chipIconSize="18dp"
+                            app:chipIconTint="@color/zone_norte"
+                            app:chipIconVisible="true"
                             app:chipMinHeight="34dp"
                             app:ensureMinTouchTargetSize="true" />
 
@@ -171,6 +202,10 @@
                             android:text="@string/chip_status_free"
                             app:checkedIconVisible="true"
                             app:chipCornerRadius="999dp"
+                            app:chipIcon="@drawable/ic_dot"
+                            app:chipIconSize="18dp"
+                            app:chipIconTint="@color/accent_blue"
+                            app:chipIconVisible="true"
                             app:chipMinHeight="34dp"
                             app:ensureMinTouchTargetSize="true" />
 
@@ -184,6 +219,10 @@
                             android:text="@string/chip_status_selected"
                             app:checkedIconVisible="true"
                             app:chipCornerRadius="999dp"
+                            app:chipIcon="@drawable/ic_dot"
+                            app:chipIconSize="18dp"
+                            app:chipIconTint="@color/accent_green"
+                            app:chipIconVisible="true"
                             app:chipMinHeight="34dp"
                             app:ensureMinTouchTargetSize="true" />
 
@@ -197,6 +236,10 @@
                             android:text="@string/chip_status_booked"
                             app:checkedIconVisible="true"
                             app:chipCornerRadius="999dp"
+                            app:chipIcon="@drawable/ic_dot"
+                            app:chipIconSize="18dp"
+                            app:chipIconTint="@color/seat_booked_stroke"
+                            app:chipIconVisible="true"
                             app:chipMinHeight="34dp"
                             app:ensureMinTouchTargetSize="true" />
 
@@ -209,6 +252,10 @@
                             android:text="@string/chip_status_locked"
                             app:checkedIconVisible="true"
                             app:chipCornerRadius="999dp"
+                            app:chipIcon="@drawable/ic_dot"
+                            app:chipIconSize="18dp"
+                            app:chipIconTint="@color/ink_muted"
+                            app:chipIconVisible="true"
                             app:chipMinHeight="34dp"
                             app:ensureMinTouchTargetSize="true" />
                     </LinearLayout>
@@ -218,9 +265,13 @@
                     android:id="@+id/active_filter_bar"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_active_filter_bar"
                     android:gravity="center_vertical"
+                    android:minHeight="40dp"
                     android:orientation="horizontal"
-                    android:paddingTop="2dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="4dp"
                     android:visibility="gone">
 
                     <TextView
@@ -229,7 +280,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:accessibilityLiveRegion="polite"
-                        android:textColor="@color/ink_secondary"
+                        android:textColor="@color/accent_blue_ink"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -257,6 +308,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_floating_pill"
+                android:clipToOutline="true"
                 android:elevation="4dp"
                 android:orientation="horizontal">
 
@@ -321,77 +373,111 @@
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/legend_strip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|start"
             android:layout_marginStart="@dimen/edge_inset"
             android:layout_marginBottom="@dimen/edge_inset"
-            android:background="@drawable/bg_floating_pill"
-            android:clickable="true"
-            android:contentDescription="@string/legend_title"
-            android:elevation="3dp"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:minHeight="48dp"
-            android:orientation="horizontal"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="8dp">
-
-            <View
-                android:layout_width="10dp"
-                android:layout_height="10dp"
-                android:background="@drawable/bg_seat_free" />
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="vertical">
 
             <TextView
+                android:id="@+id/tv_zoom_badge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="10dp"
-                android:text="@string/legend_free"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_floating_pill"
+                android:elevation="3dp"
+                android:importantForAccessibility="no"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="5dp"
                 android:textColor="@color/ink_secondary"
-                android:textSize="11sp" />
+                android:textSize="11sp"
+                android:textStyle="bold" />
 
-            <View
-                android:layout_width="10dp"
-                android:layout_height="10dp"
-                android:background="@drawable/bg_seat_selected" />
-
-            <TextView
+            <LinearLayout
+                android:id="@+id/legend_strip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="10dp"
-                android:text="@string/legend_selected"
-                android:textColor="@color/ink_secondary"
-                android:textSize="11sp" />
+                android:background="@drawable/bg_floating_pill_ripple"
+                android:clickable="true"
+                android:contentDescription="@string/legend_title"
+                android:elevation="3dp"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="8dp">
 
-            <View
-                android:layout_width="10dp"
-                android:layout_height="10dp"
-                android:background="@drawable/bg_seat_booked" />
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/bg_seat_free" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="10dp"
-                android:text="@string/legend_booked"
-                android:textColor="@color/ink_secondary"
-                android:textSize="11sp" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:layout_marginEnd="10dp"
+                    android:text="@string/legend_free"
+                    android:textColor="@color/ink_secondary"
+                    android:textSize="11sp" />
 
-            <View
-                android:layout_width="10dp"
-                android:layout_height="10dp"
-                android:background="@drawable/bg_seat_locked" />
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/bg_swatch_selected" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:text="@string/legend_locked"
-                android:textColor="@color/ink_secondary"
-                android:textSize="11sp" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:layout_marginEnd="10dp"
+                    android:text="@string/legend_selected"
+                    android:textColor="@color/ink_secondary"
+                    android:textSize="11sp" />
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/bg_seat_booked" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:layout_marginEnd="10dp"
+                    android:text="@string/legend_booked"
+                    android:textColor="@color/ink_secondary"
+                    android:textSize="11sp" />
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/bg_swatch_locked" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:text="@string/legend_locked"
+                    android:textColor="@color/ink_secondary"
+                    android:textSize="11sp" />
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginStart="8dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_info"
+                    app:tint="@color/ink_muted" />
+            </LinearLayout>
         </LinearLayout>
 
         <com.google.android.material.card.MaterialCardView
@@ -493,6 +579,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="1dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:text="@string/sheet_empty_subtitle"
                     android:textColor="@color/ink_secondary"
                     android:textSize="12sp" />
@@ -504,7 +592,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:layout_marginEnd="8dp"
-                android:textColor="@color/accent_blue_dark"
+                android:background="@drawable/bg_price_pill"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:textColor="@color/accent_blue_ink"
                 android:textSize="@dimen/summary_price_size"
                 android:textStyle="bold"
                 android:visibility="gone" />
@@ -561,7 +652,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:clipToPadding="false"
-            android:paddingBottom="12dp">
+            android:paddingBottom="12dp"
+            tools:ignore="InefficientWeight">
 
             <LinearLayout
                 android:id="@+id/selection_list"

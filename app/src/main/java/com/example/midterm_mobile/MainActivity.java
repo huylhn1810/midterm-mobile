@@ -65,6 +65,8 @@ public class MainActivity extends AppCompatActivity {
     private StadiumMapViewModel viewModel;
     private StadiumMapView stadiumMapView;
     private View zoomControlsPill;
+    private TextView tvLiveSummary;
+    private TextView tvZoomBadge;
 
     private EditText searchPositions;
     private ImageButton btnClearQuery;
@@ -101,6 +103,8 @@ public class MainActivity extends AppCompatActivity {
 
         stadiumMapView = findViewById(R.id.stadium_map_view);
         zoomControlsPill = findViewById(R.id.zoom_controls_pill);
+        tvLiveSummary = findViewById(R.id.tv_live_summary);
+        tvZoomBadge = findViewById(R.id.tv_zoom_badge);
         viewModel = new ViewModelProvider(this).get(StadiumMapViewModel.class);
 
         setupFilters();
@@ -156,9 +160,11 @@ public class MainActivity extends AppCompatActivity {
         searchPositions.setSaveEnabled(false);
         for (Chip chip : zoneChips) {
             chip.setSaveEnabled(false);
+            chip.setChipIconVisible(!chip.isChecked());
         }
         for (Chip chip : statusChips) {
             chip.setSaveEnabled(false);
+            chip.setChipIconVisible(!chip.isChecked());
         }
 
         for (Chip chip : zoneChips) {
@@ -173,10 +179,13 @@ public class MainActivity extends AppCompatActivity {
                             if (peer != buttonView) {
                                 peer.setChecked(false);
                             }
+                            peer.setChipIconVisible(!peer.isChecked());
                         }
                     } finally {
                         updatingFilterControls = false;
                     }
+                } else {
+                    chip.setChipIconVisible(true);
                 }
                 publishFilter();
             });
@@ -194,10 +203,13 @@ public class MainActivity extends AppCompatActivity {
                             if (peer != buttonView) {
                                 peer.setChecked(false);
                             }
+                            peer.setChipIconVisible(!peer.isChecked());
                         }
                     } finally {
                         updatingFilterControls = false;
                     }
+                } else {
+                    chip.setChipIconVisible(true);
                 }
                 publishFilter();
             });
@@ -247,9 +259,11 @@ public class MainActivity extends AppCompatActivity {
             btnClearQuery.setVisibility(View.GONE);
             for (Chip chip : zoneChips) {
                 chip.setChecked(false);
+                chip.setChipIconVisible(true);
             }
             for (Chip chip : statusChips) {
                 chip.setChecked(false);
+                chip.setChipIconVisible(true);
             }
         } finally {
             updatingFilterControls = false;
@@ -290,10 +304,14 @@ public class MainActivity extends AppCompatActivity {
             btnClearQuery.setVisibility(
                     searchPositions.getText().length() > 0 ? View.VISIBLE : View.GONE);
             for (int i = 0; i < zoneChips.length; i++) {
-                zoneChips[i].setChecked(ZONE_OPTIONS[i] == filter.getZone());
+                boolean checked = ZONE_OPTIONS[i] == filter.getZone();
+                zoneChips[i].setChecked(checked);
+                zoneChips[i].setChipIconVisible(!checked);
             }
             for (int i = 0; i < statusChips.length; i++) {
-                statusChips[i].setChecked(Objects.equals(STATUS_OPTIONS[i], filter.getStatusFilter()));
+                boolean checked = Objects.equals(STATUS_OPTIONS[i], filter.getStatusFilter());
+                statusChips[i].setChecked(checked);
+                statusChips[i].setChipIconVisible(!checked);
             }
         } finally {
             updatingFilterControls = false;
@@ -309,6 +327,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupMapAndControls() {
+        tvZoomBadge.setText(getString(R.string.zoom_percent_format, 100));
+        stadiumMapView.setOnZoomChangeListener(
+                pct -> tvZoomBadge.setText(getString(R.string.zoom_percent_format, pct)));
         stadiumMapView.setOnPositionClickListener(position -> {
             if (position.getBaseStatus() == PositionStatus.FREE) {
                 viewModel.toggleSelection(position.getId());
@@ -327,9 +348,19 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showLegendDialog() {
+        View content = inflater.inflate(R.layout.dialog_legend, null);
+        ((TextView) content.findViewById(R.id.tv_legend_price_este))
+                .setText(currency.format(StadiumZone.ESTE.getPrice()));
+        ((TextView) content.findViewById(R.id.tv_legend_price_sur))
+                .setText(currency.format(StadiumZone.SUR.getPrice()));
+        ((TextView) content.findViewById(R.id.tv_legend_price_oeste))
+                .setText(currency.format(StadiumZone.OESTE.getPrice()));
+        ((TextView) content.findViewById(R.id.tv_legend_price_norte))
+                .setText(currency.format(StadiumZone.NORTE.getPrice()));
+
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.legend_title)
-                .setMessage(R.string.legend_dialog_body)
+                .setView(content)
                 .setPositiveButton(R.string.legend_dialog_close, null)
                 .show();
     }
@@ -436,7 +467,11 @@ public class MainActivity extends AppCompatActivity {
     private void renderSelection(MapUiState state) {
         List<MapPosition> selectedPositions = new ArrayList<>();
         int outsideFilterCount = 0;
+        int freeTotal = 0;
         for (MapPosition position : state.getPositions()) {
+            if (position.getBaseStatus() == PositionStatus.FREE) {
+                freeTotal++;
+            }
             if (state.getSelectedIds().contains(position.getId())) {
                 selectedPositions.add(position);
                 if (!state.matches(position)) {
@@ -446,6 +481,9 @@ public class MainActivity extends AppCompatActivity {
         }
 
         int count = selectedPositions.size();
+        int remainingFree = Math.max(0, freeTotal - count);
+        tvLiveSummary.setText(getString(R.string.live_free_count, remainingFree));
+
         if (count == 0) {
             tvSheetTitle.setText(R.string.sheet_empty_title);
             tvSheetSubtitle.setText(R.string.sheet_empty_subtitle);
@@ -455,14 +493,26 @@ public class MainActivity extends AppCompatActivity {
             sheetListHeader.setVisibility(View.GONE);
         } else {
             tvSheetTitle.setText(getString(R.string.sheet_selected_title, count));
-            if (outsideFilterCount > 0) {
-                tvSheetSubtitle.setText(
-                        getString(R.string.sheet_outside_filter_count, outsideFilterCount));
-                tvSheetSubtitle.setTextColor(ContextCompat.getColor(this, R.color.warn_ink));
-                tvSheetSubtitle.setVisibility(View.VISIBLE);
-            } else {
-                tvSheetSubtitle.setVisibility(View.GONE);
+            StringBuilder preview = new StringBuilder();
+            int previewCount = Math.min(3, count);
+            for (int i = 0; i < previewCount; i++) {
+                if (i > 0) {
+                    preview.append(" · ");
+                }
+                preview.append(selectedPositions.get(i).getId());
             }
+            String summary = count > 3
+                    ? getString(R.string.sheet_summary_more, preview.toString(), count - 3)
+                    : preview.toString();
+            if (outsideFilterCount > 0) {
+                summary = getString(R.string.sheet_outside_filter_count, outsideFilterCount)
+                        + " · " + summary;
+                tvSheetSubtitle.setTextColor(ContextCompat.getColor(this, R.color.warn_ink));
+            } else {
+                tvSheetSubtitle.setTextColor(ContextCompat.getColor(this, R.color.ink_secondary));
+            }
+            tvSheetSubtitle.setText(summary);
+            tvSheetSubtitle.setVisibility(View.VISIBLE);
             tvSheetTotal.setText(currency.format(state.getSelectedTotalPrice()));
             tvSheetTotal.setVisibility(View.VISIBLE);
             sheetListHeader.setVisibility(View.VISIBLE);
@@ -471,13 +521,7 @@ public class MainActivity extends AppCompatActivity {
 
         selectionList.removeAllViews();
         if (count == 0) {
-            TextView emptyHint = new TextView(this);
-            emptyHint.setText(R.string.sheet_empty_list_hint);
-            emptyHint.setMinHeight(dp(64));
-            emptyHint.setGravity(Gravity.CENTER_VERTICAL);
-            emptyHint.setTextSize(13f);
-            emptyHint.setTextColor(ContextCompat.getColor(this, R.color.ink_muted));
-            selectionList.addView(emptyHint);
+            addEmptySelectionState();
             return;
         }
         for (MapPosition position : selectedPositions) {
@@ -485,21 +529,21 @@ public class MainActivity extends AppCompatActivity {
             View rowRoot = itemView.findViewById(R.id.item_row_root);
             View tierPill = itemView.findViewById(R.id.view_tier_pill);
             TextView tvId = itemView.findViewById(R.id.tv_item_id);
+            TextView tvTier = itemView.findViewById(R.id.tv_item_tier);
             TextView tvMeta = itemView.findViewById(R.id.tv_item_meta);
             TextView tvOutside = itemView.findViewById(R.id.tv_item_outside_filter);
             ImageButton btnRemove = itemView.findViewById(R.id.btn_item_remove);
 
-            ViewCompat.setBackgroundTintList(
-                    tierPill, ColorStateList.valueOf(position.getZone().getColorInt()));
+            bindZoneTierStyling(position.getZone(), tierPill, tvTier);
             tvId.setText(position.getId());
-            String meta = getString(R.string.item_meta_format,
-                    position.getZone().getLabel(), currency.format(position.getPrice()));
+            String meta = getString(R.string.item_zone_price_format,
+                    position.getZone().getKey(), currency.format(position.getPrice()));
             tvMeta.setText(meta);
             boolean outside = !state.matches(position);
             tvOutside.setVisibility(outside ? View.VISIBLE : View.GONE);
 
-            rowRoot.setContentDescription(position.getId() + ", " + meta + ", "
-                    + getString(R.string.locate_position));
+            rowRoot.setContentDescription(position.getId() + ", " + tvTier.getText() + ", "
+                    + meta + ", " + getString(R.string.locate_position));
             rowRoot.setOnClickListener(v -> locateSelectedPosition(position));
 
             btnRemove.setContentDescription(getString(R.string.remove_position, position.getId()));
@@ -507,6 +551,79 @@ public class MainActivity extends AppCompatActivity {
 
             selectionList.addView(itemView);
         }
+    }
+
+    private void addEmptySelectionState() {
+        LinearLayout emptyBox = new LinearLayout(this);
+        emptyBox.setOrientation(LinearLayout.VERTICAL);
+        emptyBox.setGravity(Gravity.CENTER_HORIZONTAL);
+        emptyBox.setPadding(dp(12), dp(20), dp(12), dp(16));
+
+        ImageView icon = new ImageView(this);
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(28), dp(28));
+        icon.setLayoutParams(iconLp);
+        icon.setImageResource(R.drawable.ic_stadium_mark);
+        icon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.ink_muted)));
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        emptyBox.addView(icon);
+
+        TextView title = new TextView(this);
+        title.setText(R.string.sheet_empty_list_title);
+        title.setGravity(Gravity.CENTER);
+        title.setTextSize(14f);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        title.setTextColor(ContextCompat.getColor(this, R.color.ink_primary));
+        title.setPadding(0, dp(8), 0, dp(4));
+        emptyBox.addView(title);
+
+        TextView hint = new TextView(this);
+        hint.setText(R.string.sheet_empty_list_hint);
+        hint.setGravity(Gravity.CENTER);
+        hint.setTextSize(12f);
+        hint.setTextColor(ContextCompat.getColor(this, R.color.ink_muted));
+        emptyBox.addView(hint);
+
+        selectionList.addView(emptyBox);
+    }
+
+    private void bindZoneTierStyling(StadiumZone zone, View tierPill, TextView tvTier) {
+        int labelRes;
+        int accentRes;
+        int bgRes;
+        int inkRes;
+        switch (zone) {
+            case ESTE:
+                labelRes = R.string.chip_zone_vip;
+                accentRes = R.color.zone_este;
+                bgRes = R.color.zone_este_bg;
+                inkRes = R.color.zone_este_ink;
+                break;
+            case SUR:
+                labelRes = R.string.chip_zone_standing;
+                accentRes = R.color.zone_sur;
+                bgRes = R.color.zone_sur_bg;
+                inkRes = R.color.zone_sur_ink;
+                break;
+            case OESTE:
+                labelRes = R.string.chip_zone_std_a;
+                accentRes = R.color.zone_oeste;
+                bgRes = R.color.zone_oeste_bg;
+                inkRes = R.color.zone_oeste_ink;
+                break;
+            case NORTE:
+            default:
+                labelRes = R.string.chip_zone_std_b;
+                accentRes = R.color.zone_norte;
+                bgRes = R.color.zone_norte_bg;
+                inkRes = R.color.zone_norte_ink;
+                break;
+        }
+        tvTier.setText(labelRes);
+        ViewCompat.setBackgroundTintList(
+                tierPill, ColorStateList.valueOf(ContextCompat.getColor(this, accentRes)));
+        ViewCompat.setBackgroundTintList(
+                tvTier, ColorStateList.valueOf(ContextCompat.getColor(this, bgRes)));
+        tvTier.setTextColor(ContextCompat.getColor(this, inkRes));
     }
 
     private void locateSelectedPosition(MapPosition position) {
