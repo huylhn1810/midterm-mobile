@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:orientation="vertical"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <TextView
+        style="@style/Widget.Midterm.LegendDialogSectionHeader"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/legend_section_states" />
+
+    <!-- Available seat -->
+    <LinearLayout
+        style="@style/Widget.Midterm.LegendDialogStateRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/bg_seat_free" />
+
+        <LinearLayout
+            style="@style/Widget.Midterm.LegendDialogStateTextCol"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1">
+
+            <TextView
+                style="@style/Widget.Midterm.LegendDialogStateTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/legend_free" />
+
+            <TextView
+                style="@style/Widget.Midterm.LegendDialogStateDesc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/legend_free_desc" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Selected seat -->
+    <LinearLayout
+        style="@style/Widget.Midterm.LegendDialogStateRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/bg_swatch_selected" />
+
+        <LinearLayout
+            style="@style/Widget.Midterm.LegendDialogStateTextCol"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1">
+
+            <TextView
+                style="@style/Widget.Midterm.LegendDialogStateTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/legend_selected" />
+
+            <TextView
+                style="@style/Widget.Midterm.LegendDialogStateDesc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/legend_selected_desc" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Booked seat -->
+    <LinearLayout
+        style="@style/Widget.Midterm.LegendDialogStateRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/bg_seat_booked" />
+
+        <LinearLayout
+            style="@style/Widget.Midterm.LegendDialogStateTextCol"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1">
+
+            <TextView
+                style="@style/Widget.Midterm.LegendDialogStateTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/legend_booked" />
+
+            <TextView
+                style="@style/Widget.Midterm.LegendDialogStateDesc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/legend_booked_desc" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Locked seat -->
+    <LinearLayout
+        style="@style/Widget.Midterm.LegendDialogStateRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/bg_swatch_locked" />
+
+        <LinearLayout
+            style="@style/Widget.Midterm.LegendDialogStateTextCol"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1">
+
+            <TextView
+                style="@style/Widget.Midterm.LegendDialogStateTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/legend_locked" />
+
+            <TextView
+                style="@style/Widget.Midterm.LegendDialogStateDesc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/legend_locked_desc" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginVertical="12dp"
+        android:background="@color/line_subtle" />
+</merge>

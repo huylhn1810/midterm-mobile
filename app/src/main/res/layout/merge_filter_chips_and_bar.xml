@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:orientation="vertical"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_vip"
+                style="@style/Widget.Midterm.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/chip_gap"
+                android:text="@string/chip_zone_vip"
+                app:chipIconTint="@color/zone_este" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_standing"
+                style="@style/Widget.Midterm.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/chip_gap"
+                android:text="@string/chip_zone_standing"
+                app:chipIconTint="@color/zone_sur" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_std_a"
+                style="@style/Widget.Midterm.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/chip_gap"
+                android:text="@string/chip_zone_std_a"
+                app:chipIconTint="@color/zone_oeste" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_std_b"
+                style="@style/Widget.Midterm.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/chip_zone_std_b"
+                app:chipIconTint="@color/zone_norte" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="20dp"
+                android:layout_marginHorizontal="@dimen/chip_gap"
+                android:background="@color/line_strong" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_free"
+                style="@style/Widget.Midterm.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/chip_gap"
+                android:text="@string/chip_status_free"
+                app:chipIconTint="@color/accent_blue" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_selected"
+                style="@style/Widget.Midterm.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/chip_gap"
+                android:text="@string/chip_status_selected"
+                app:chipIconTint="@color/accent_green" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_booked"
+                style="@style/Widget.Midterm.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/chip_gap"
+                android:text="@string/chip_status_booked"
+                app:chipIconTint="@color/seat_booked_stroke" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_locked"
+                style="@style/Widget.Midterm.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/chip_status_locked"
+                app:chipIconTint="@color/ink_muted" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <LinearLayout
+        android:id="@+id/active_filter_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_active_filter_bar"
+        android:gravity="center_vertical"
+        android:minHeight="40dp"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="4dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tv_filter_count"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityLiveRegion="polite"
+            android:textColor="@color/accent_blue_ink"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_clear_filters"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="10dp"
+            android:text="@string/clear_filters"
+            android:textColor="@color/accent_blue"
+            android:textSize="13sp" />
+    </LinearLayout>
+</merge>

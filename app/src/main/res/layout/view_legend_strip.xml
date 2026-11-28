@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Compact seat-state legend pill; tapping opens the full legend dialog -->
+<!-- Displays all four visual seat states without obscuring the stadium map -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/legend_strip"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_floating_pill_ripple"
+    android:clickable="true"
+    android:contentDescription="@string/legend_title"
+    android:elevation="3dp"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:minHeight="48dp"
+    android:orientation="horizontal"
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="8dp">
+
+    <!-- Free seat swatch -->
+    <ImageView
+        android:layout_width="14dp"
+        android:layout_height="14dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/bg_seat_free" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="5dp"
+        android:layout_marginEnd="10dp"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="@string/legend_free"
+        android:textColor="@color/ink_secondary"
+        android:textSize="11sp" />
+
+    <!-- Selected seat swatch -->
+    <ImageView
+        android:layout_width="14dp"
+        android:layout_height="14dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/bg_swatch_selected" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="5dp"
+        android:layout_marginEnd="10dp"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="@string/legend_selected"
+        android:textColor="@color/ink_secondary"
+        android:textSize="11sp" />
+
+    <!-- Booked seat swatch -->
+    <ImageView
+        android:layout_width="14dp"
+        android:layout_height="14dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/bg_seat_booked" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="5dp"
+        android:layout_marginEnd="10dp"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="@string/legend_booked"
+        android:textColor="@color/ink_secondary"
+        android:textSize="11sp" />
+
+    <!-- Locked seat swatch -->
+    <ImageView
+        android:layout_width="14dp"
+        android:layout_height="14dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/bg_swatch_locked" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="5dp"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="@string/legend_locked"
+        android:textColor="@color/ink_secondary"
+        android:textSize="11sp" />
+
+    <!-- Details trigger icon -->
+    <ImageView
+        android:layout_width="14dp"
+        android:layout_height="14dp"
+        android:layout_marginStart="8dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_info"
+        app:tint="@color/ink_muted" />
+
+</LinearLayout>
